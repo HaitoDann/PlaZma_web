@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlaZma — maquette</title>
+<meta name="claude:search" content="Maquette de site pour un club esport League of Legends. Le logo flotte au-dessus d'un socle lumineux, et un carrousel 3D présente les cinq joueurs sur des cartes holographiques qu'on fait défiler. Ambiance sombre et violette avec des particules de plasma, puis palmarès, staff et actus au défilement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arène de nuit, fier et électrique.
+   IDEA: une vitrine de sélection de champion — chaque joueur flotte sur son socle.
+   PICTURE: cartes holographiques en lévitation entre deux anneaux de plasma.
+   COLOUR/TYPE: noir profond, violet PlaZma #b225d6, une teinte par poste ; Chakra Petch + Inter.
+   LAYOUT: hero plein écran (logo, carrousel, nom géant, barre) puis bandes palmarès, staff, actus. */
+:root{color-scheme:dark;--bg:#07060a;--ink:#f4f1f8;--ink2:#a9a3b4;--v:#b225d6;--h:285;--line:#221d2b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;transition:background .8s;
+ background:radial-gradient(60% 45% at 50% 55%,hsl(var(--h) 85% 45%/.35),transparent 70%),radial-gradient(40% 30% at 50% 8%,hsl(var(--h) 90% 60%/.18),transparent 70%)}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:16px max(4vw,16px);background:linear-gradient(#07060ae6,transparent)}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px 'Chakra Petch';letter-spacing:.02em;color:var(--ink);text-decoration:none}
+.brand img{height:26px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--ink2);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:99px}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:#ffffff12;outline:none}
+@media(max-width:600px){nav a:not(.cta){display:none}}
+.cta{border:1px solid hsl(var(--h) 80% 60%/.6)!important;color:var(--ink)!important}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:76px 0 28px;overflow:hidden}
+.top{display:grid;place-items:center;position:relative;height:clamp(120px,20vh,190px)}
+.ring{position:absolute;width:min(440px,74vw);aspect-ratio:5/1;border-radius:50%;bottom:6px;
+ background:radial-gradient(closest-side,hsl(var(--h) 90% 70%/.55),transparent),repeating-radial-gradient(closest-side,#ffffff30 0 2px,transparent 2px 14px);
+ box-shadow:0 0 60px hsl(var(--h) 90% 55%/.6);transition:box-shadow .8s}
+.ring.b{bottom:auto;top:0;width:min(380px,66vw);opacity:.85}
+.logo{position:relative;width:clamp(110px,22vw,170px);filter:drop-shadow(0 0 24px hsl(var(--h) 90% 60%/.8));animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px) rotate(-2deg)}}
+.stage{position:relative;perspective:1100px;display:grid;place-items:center}
+.track{position:relative;width:100%;height:clamp(330px,52vh,470px);transform-style:preserve-3d}
+.card{position:absolute;left:50%;top:50%;width:clamp(200px,34vw,280px);aspect-ratio:3/4.2;margin:calc(clamp(200px,34vw,280px)*-.7) 0 0 calc(clamp(200px,34vw,280px)*-.5);
+ border-radius:18px;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s,filter .8s;cursor:pointer;transform-style:preserve-3d}
+.card .in{position:absolute;inset:0;border-radius:inherit;overflow:hidden;animation:bob 6s ease-in-out infinite;
+ background:linear-gradient(160deg,hsl(var(--c) 70% 22%),#0d0a12 60%);border:1px solid hsl(var(--c) 90% 70%/.5);
+ box-shadow:0 30px 60px #000a,0 0 50px hsl(var(--c) 90% 55%/.35),inset 0 1px 0 #ffffff40}
+.card .in::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff2a 45%,transparent 55%);background-size:250% 100%;animation:sheen 4s linear infinite}
+@keyframes sheen{to{background-position:-150% 0}}
+@keyframes bob{50%{transform:translateY(-14px)}}
+.card svg{position:absolute;inset:auto 0 0;width:100%;height:82%}
+.num{position:absolute;top:12px;left:16px;font:700 54px/1 'Chakra Petch';color:hsl(var(--c) 90% 75%/.25)}
+.tag{position:absolute;top:18px;right:14px;font:600 12px Inter;padding:4px 9px;border-radius:99px;background:#0008;border:1px solid hsl(var(--c) 90% 70%/.5)}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,#000c);font:700 22px 'Chakra Petch'}
+.shadow{position:absolute;bottom:2%;left:50%;width:min(320px,60vw);height:40px;margin-left:min(-160px,-30vw);border-radius:50%;
+ background:radial-gradient(closest-side,hsl(var(--h) 90% 60%/.55),transparent);filter:blur(4px);animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.8);opacity:.6}}
+.arrow{position:absolute;top:50%;z-index:5;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff30;background:#0007;color:var(--ink);font-size:22px;cursor:pointer;backdrop-filter:blur(6px)}
+.arrow:hover,.arrow:focus-visible{border-color:hsl(var(--h) 90% 70%);outline:none}
+.prev{left:max(3vw,10px)}.next{right:max(3vw,10px)}
+.info{text-align:center;padding:0 16px;position:relative;z-index:2}
+.role{color:hsl(var(--h) 90% 78%);font-weight:600;font-size:15px}
+.name{margin:2px 0 14px;font:700 clamp(52px,13vw,120px)/.95 'Chakra Petch';text-wrap:balance;
+ background:linear-gradient(180deg,#fff,hsl(var(--h) 80% 80%));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px hsl(var(--h) 90% 50%/.6))}
+.name.swap{animation:swap .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(24px) scale(.96);filter:blur(8px)}}
+.bar{position:relative;width:min(560px,80vw);height:4px;margin:0 auto;border-radius:9px;background:linear-gradient(90deg,hsl(300 85% 60%),hsl(275 85% 62%),hsl(245 85% 66%),hsl(320 85% 62%),hsl(195 85% 58%))}
+.dot{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px hsl(var(--h) 90% 60%/.5),0 0 20px hsl(var(--h) 90% 60%);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.hint{margin-top:18px;color:var(--ink2);font-size:13px;text-align:center}
+.hint span{display:inline-block;animation:down 1.6s ease-in-out infinite}
+@keyframes down{50%{transform:translateY(5px)}}
+
+/* SECTIONS */
+section.band{position:relative;z-index:1;padding:clamp(56px,8vw,110px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h2{font:700 clamp(32px,5vw,52px)/1.05 'Chakra Petch';margin:0 0 28px;text-wrap:balance}
+.lead{color:var(--ink2);max-width:60ch;margin:-12px 0 32px}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.on{opacity:1;transform:none}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.panel{position:relative;padding:24px;border-radius:16px;background:linear-gradient(160deg,#ffffff0d,#ffffff03);border:1px solid var(--line);backdrop-filter:blur(8px);transition:transform .4s,border-color .4s}
+.panel:hover{transform:translateY(-6px);border-color:#b225d688}
+.panel.gold{border-color:#d9b44a88;background:linear-gradient(160deg,#d9b44a22,#ffffff03)}
+.k{color:var(--ink2);font-size:14px}
+.big{font:700 30px/1.1 'Chakra Petch';margin:6px 0}
+.gold .big{color:#f0cf6a}
+.row{display:flex;gap:16px;align-items:center}
+.av{flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:700 24px 'Chakra Petch';background:linear-gradient(135deg,#b225d6,#4a1670)}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:32px max(5vw,16px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--ink2);font-size:14px}
+.note{position:fixed;bottom:10px;left:10px;z-index:30;font-size:12px;color:var(--ink2);background:#000a;padding:5px 10px;border-radius:99px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas><div class="glow"></div>
+<header>
+ <a class="brand" href="#top"><img src="logo.png" alt="">PlaZma</a>
+ <nav><a href="#roster">Roster</a><a href="#palmares">Palmarès</a><a href="#staff">Staff</a><a href="#actus">Actus</a><a class="cta" href="#actus">Saison 23</a></nav>
+</header>
+
+<main id="top">
+<div class="hero">
+ <div class="top"><div class="ring b"></div><img class="logo" src="logo.png" alt="Logo PlaZma"></div>
+ <div class="stage" id="roster">
+  <button class="arrow prev" aria-label="Joueur précédent">‹</button>
+  <div class="track" id="track"></div>
+  <div class="shadow"></div>
+  <button class="arrow next" aria-label="Joueur suivant">›</button>
+ </div>
+ <div class="info">
+  <div class="role" id="role">Toplaner</div>
+  <h1 class="name" id="name">Boulou</h1>
+  <div class="bar"><div class="dot" id="dot"></div></div>
+  <div class="hint"><span>↓</span> Défiler pour découvrir le club</div>
+ </div>
+</div>
+
+<section class="band" id="palmares">
+ <h2 class="reveal">Palmarès</h2>
+ <p class="lead reveal">Club compétitif sur League of Legends. Une structure, un roster, une ambition : performer au plus haut niveau.</p>
+ <div class="grid" id="res"></div>
+</section>
+
+<section class="band" id="staff">
+ <h2 class="reveal">Staff</h2>
+ <div class="grid" id="stf"></div>
+</section>
+
+<section class="band" id="actus">
+ <h2 class="reveal">Actus</h2>
+ <div class="grid">
+  <article class="panel reveal"><div class="k">14 octobre 2026 · Compétition</div><div class="big">Coup d’envoi de la saison 23 de la OUAT</div><p class="k">PlaZma lance sa campagne : premier jour de compétition pour la saison 23 de la OUAT.</p></article>
+  <article class="panel reveal"><div class="k">Recrutement</div><div class="big">Roster complet</div><p class="k">Le recrutement est fermé pour le moment. Les prochaines ouvertures seront annoncées ici.</p></article>
+ </div>
+</section>
+</main>
+<footer><span>© 2026 PlaZma · Club esport League of Legends</span><span>Maquette — visuels joueurs provisoires</span></footer>
+
+<script>
+{
+const P=[
+ {p:'Boulou',r:'Toplaner',t:'Top',h:300},
+ {p:'naiko',r:'Jungler',t:'Jungle',h:275},
+ {p:'Lakraël',r:'Midlaner',t:'Mid',h:250},
+ {p:'Ke1d0',r:'ADC · Botlane',t:'ADC',h:325},
+ {p:'Joordy',r:'Support',t:'Support',h:200}];
+const sil=h=>`<svg viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="g${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h} 90% 70%)" stop-opacity=".9"/><stop offset="1" stop-color="hsl(${h} 90% 30%)" stop-opacity=".1"/></linearGradient></defs><path fill="url(#g${h})" d="M100 30a34 34 0 1 1 0 68a34 34 0 1 1 0-68ZM28 220c0-58 30-96 72-96s72 38 72 96Z"/><path d="M60 170l80-50M70 196l70-44" stroke="hsl(${h} 90% 80%)" stroke-opacity=".35" stroke-width="3"/></svg>`;
+const track=document.getElementById('track');
+track.innerHTML=P.map((x,i)=>`<div class="card" style="--c:${x.h}" data-i="${i}" role="button" tabindex="0" aria-label="${x.p}"><div class="in" style="animation-delay:${-i*1.1}s"><span class="num">0${i+1}</span><span class="tag">${x.t}</span>${sil(x.h)}<div class="foot">${x.p}</div></div></div>`).join('');
+const cards=[...track.children],nm=document.getElementById('name'),rl=document.getElementById('role'),dot=document.getElementById('dot'),root=document.documentElement;
+let cur=0,tx=0,ty=0;
+function show(n){
+ cur=(n+P.length)%P.length;const x=P[cur];
+ root.style.setProperty('--h',x.h);
+ nm.textContent=x.p;rl.textContent=x.r;nm.classList.remove('swap');void nm.offsetWidth;nm.classList.add('swap');
+ dot.style.left=(cur/(P.length-1)*100)+'%';
+ layout();
+}
+function layout(){
+ const w=innerWidth<600?0.62:0.85;
+ cards.forEach((c,i)=>{
+  let d=i-cur;if(d>2)d-=P.length;if(d<-2)d+=P.length;const a=Math.abs(d);
+  const base=`translateX(${d*w*(innerWidth<600?innerWidth*.62:300)}px) translateZ(${-a*220}px) rotateY(${-d*28}deg)`;
+  c.style.transform=d===0?`${base} rotateX(${ty}deg) rotateY(${tx}deg) rotateZ(-6deg)`:base+` rotateZ(${d*4}deg)`;
+  c.style.opacity=a>1?0:a?.45:1;c.style.filter=a?'blur(2px) brightness(.6)':'none';c.style.zIndex=10-a;
+  c.style.pointerEvents=a>1?'none':'auto';
+ });
+}
+cards.forEach(c=>{const go=()=>show(+c.dataset.i);c.addEventListener('click',go);c.addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
+document.querySelector('.prev').onclick=()=>show(cur-1);
+document.querySelector('.next').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+let sx=null;track.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+track.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(cur+(dx<0?1:-1));sx=null});
+addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*18;ty=-(e.clientY/innerHeight-.5)*12;layout()});
+addEventListener('resize',layout);
+show(0);
+
+const R=[{s:'2025',c:'Momen’cup',p:'Vainqueur',g:1},{s:'Saison 22',c:'OUAT · Division 5',p:'Top 16'},{s:'Saison 21',c:'OUAT · Division 7',p:'Top 8'}];
+document.getElementById('res').innerHTML=R.map(x=>`<div class="panel reveal${x.g?' gold':''}"><div class="k">${x.s}</div><div class="big">${x.p}</div><div class="k">${x.c}</div></div>`).join('');
+const S=[{p:'Haito',r:'CEO · General Manager'},{p:'Kledou',r:'Head Coach'}];
+document.getElementById('stf').innerHTML=S.map(x=>`<div class="panel reveal row"><div class="av">${x.p[0]}</div><div><div class="big" style="font-size:24px">${x.p}</div><div class="k">${x.r}</div></div></div>`).join('');
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%3)*.1+'s';io.observe(el)});
+
+const cv=document.getElementById('fx'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pts=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight;pts=Array.from({length:innerWidth<600?40:80},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.8+.4,v:Math.random()*.4+.1}))}
+size();addEventListener('resize',size);
+function tick(){
+ ctx.clearRect(0,0,cv.width,cv.height);const h=getComputedStyle(root).getPropertyValue('--h');
+ for(const q of pts){q.y-=q.v;q.x+=Math.sin(q.y/60)*.3;if(q.y<-5){q.y=cv.height+5;q.x=Math.random()*cv.width}
+  ctx.fillStyle=`hsla(${h},90%,75%,${q.r/3})`;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}
+ if(!reduce)requestAnimationFrame(tick);
+}
+tick();
+}
+</script>
+</body>
+</html>
