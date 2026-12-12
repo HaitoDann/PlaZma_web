@@ -1,6 +1,5 @@
 ---
-/* Accueil « Plasma » : une plein écran (slogan condensé + monogramme
-   lumineux), prochain match, l'équipe en tableau périodique, palmarès,
+/* Accueil : une épurée (logo, nom, accès rapides) avec entrée animée, prochain match, l'équipe en tableau périodique, palmarès,
    actus, recrutement. Le détail vit sur les pages dédiées. */
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -12,7 +11,6 @@ import SectionHead from '../components/SectionHead.astro';
 import ElementTile from '../components/ElementTile.astro';
 import NextMatch from '../components/NextMatch.astro';
 import { site } from '../data/site';
-import { results } from '../data/content';
 import { elements } from '../data/elements';
 import { getNews } from '../data/news';
 
@@ -20,33 +18,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const news = await getNews();
 const lead = news.find((n) => n.data.featured) ?? news[0];
 const side = news.filter((n) => n !== lead).slice(0, 2);
-const trophy = results.find((r) => r.title);
 ---
 <Base>
-  <!-- HERO -->
-  <section class="hero grid-bg">
-    <div class="hero__glow" aria-hidden="true"></div>
+  <!-- HERO : logo, nom, accès rapides -->
+  <section class="hero">
     <div class="container hero__in">
-      <div class="hero__copy">
-        <p class="kicker"><span class="dot"></span>&nbsp; Club esport · {site.game} · depuis 2018</p>
-        <h1 class="hero__title">
-          L’ambition<br />se construit,<br /><span>la place</span><br />se gagne.
-        </h1>
-        <p class="hero__text">{site.intro}</p>
-        <div class="hero__cta">
-          <a href={`${base}/roster`} class="btn btn--primary">Voir l’équipe <Icon name="arrow" /></a>
-          <a href={`${base}/club`} class="btn btn--ghost">Notre histoire</a>
-        </div>
-      </div>
-      <div class="hero__mark" aria-hidden="true">
-        <div class="hero__ring"></div>
-        <Mark size="100%" class="hero__logo" />
-      </div>
-    </div>
-    <div class="container hero__ticker">
-      <span>Objectif · LFL Division 2</span>
-      <span>{site.season}</span>
-      {trophy && <span>Vainqueur {trophy.competition} {trophy.date.slice(0, 4)}</span>}
+      <Mark size="100%" class="hero__logo" title="" />
+      <h1 class="hero__name reveal-line"><span>PlaZma</span></h1>
+      <p class="hero__sub kicker reveal-line"><span>Club esport · {site.game}</span></p>
+      <nav class="hero__opts" aria-label="Accès rapides">
+        <a href={`${base}/club`} class="is-main">Le club</a>
+        <a href={`${base}/roster`}>L’équipe</a>
+        <a href={`${base}/calendrier`}>Calendrier</a>
+        <a href={`${base}/palmares`}>Palmarès</a>
+      </nav>
     </div>
   </section>
 
@@ -107,54 +92,33 @@ const trophy = results.find((r) => r.title);
   .shead :global(.textlink) { border: 0; padding: 0; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; }
 
   /* HERO */
-  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
-  .hero__glow {
-    position: absolute; right: -10%; top: -20%; width: 80%; height: 140%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(185, 44, 242, .32), rgba(185, 44, 242, .08) 55%, transparent);
+  .hero { min-height: calc(100svh - var(--nav-h)); display: grid; place-items: center; border-bottom: 1px solid var(--line); }
+  .hero__in { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 48px; }
+  .hero :global(.hero__logo) { width: clamp(120px, 14vw, 200px); height: auto; color: var(--violet-bright); animation: logo-in 1.4s var(--ease) both; }
+  .hero__name { font-size: clamp(4.5rem, 12vw, 10.5rem); line-height: .9; letter-spacing: .04em; margin-top: 28px; }
+  .hero__sub { margin-top: 14px; color: var(--text-2); }
+  .reveal-line { overflow: hidden; padding-bottom: .04em; }
+  .reveal-line span { display: inline-block; animation: line-up 1.1s var(--ease) both; }
+  .hero__name span { animation-delay: .45s; }
+  .hero__sub span { animation-delay: .65s; }
+  .hero__opts { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 48px; border: 1px solid var(--line); animation: opts-up .9s 1.05s var(--ease) both; }
+  .hero__opts a {
+    font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 15px 24px; color: var(--text-2); background: var(--bg); transition: color .2s ease, background .2s ease;
   }
-  .hero__in {
-    position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 32px;
-    min-height: min(820px, calc(100svh - var(--nav-h) - 56px)); padding-block: clamp(40px, 6vw, 80px);
-  }
-  .hero__title {
-    font-size: clamp(3.6rem, 10vw, 9rem); line-height: .86; margin: 22px 0 28px;
-    animation: rise 1s var(--ease) both;
-  }
-  .hero__title span { color: var(--violet); text-shadow: 0 0 40px var(--glow); }
-  .hero__text { max-width: 52ch; font-size: 1.05rem; animation: rise 1s .12s var(--ease) both; }
-  .hero__cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; animation: rise 1s .2s var(--ease) both; }
-
-  .hero__mark { position: relative; aspect-ratio: 1; display: grid; place-items: center; animation: fade 1.4s .2s ease both; }
-  .hero__ring {
-    position: absolute; inset: 6%; border-radius: 50%;
-    border: 1px solid rgba(207, 124, 255, .25);
-    box-shadow: inset 0 0 80px rgba(185, 44, 242, .18), 0 0 120px -20px var(--glow);
-  }
-  .hero__ring::before, .hero__ring::after {
-    content: ''; position: absolute; inset: 14%; border-radius: 50%; border: 1px dashed rgba(207, 124, 255, .18);
-    animation: spin 60s linear infinite;
-  }
-  .hero__ring::after { inset: -8%; border-style: solid; border-color: rgba(207,124,255,.08); animation-duration: 90s; animation-direction: reverse; }
-  .hero__mark :global(.hero__logo) {
-    position: relative; z-index: 1; width: 62%; height: auto; color: var(--violet-bright);
-    filter: drop-shadow(0 0 18px rgba(185, 44, 242, .8)) drop-shadow(0 0 60px rgba(185, 44, 242, .5));
-    animation: pulse 4s ease-in-out infinite;
-  }
-  .hero__ticker {
-    position: relative; display: flex; gap: 12px 40px; flex-wrap: wrap; padding-block: 18px;
-    border-top: 1px solid var(--line);
-    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-2);
-  }
-  .hero__ticker span::before { content: '◆'; color: var(--violet-bright); margin-right: 10px; font-size: .6rem; vertical-align: .15em; }
-
-  @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
-  @keyframes fade { from { opacity: 0; transform: scale(.94); } }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes pulse { 50% { filter: drop-shadow(0 0 12px rgba(185, 44, 242, .6)) drop-shadow(0 0 40px rgba(185, 44, 242, .35)); } }
-
-  @media (max-width: 860px) {
-    .hero__in { grid-template-columns: 1fr; min-height: 0; }
-    .hero__mark { order: -1; width: min(240px, 60vw); }
+  .hero__opts a + a { border-left: 1px solid var(--line); }
+  .hero__opts a:hover { color: var(--text); background: var(--surface-2); }
+  .hero__opts a.is-main { background: var(--violet-bright); color: #fff; }
+  .hero__opts a.is-main:hover { background: #c84cff; }
+  @keyframes logo-in { from { opacity: 0; transform: scale(.85); filter: blur(8px); } }
+  @keyframes line-up { from { transform: translateY(105%); } }
+  @keyframes opts-up { from { opacity: 0; transform: translateY(14px); } }
+  @media (max-width: 560px) {
+    .hero__opts { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .hero__opts a { padding: 15px 10px; }
+    .hero__opts a + a { border-left: 0; }
+    .hero__opts a:nth-child(even) { border-left: 1px solid var(--line); }
+    .hero__opts a:nth-child(n+3) { border-top: 1px solid var(--line); }
   }
 
   /* Tableau */
