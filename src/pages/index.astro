@@ -195,36 +195,44 @@ const trophy = results.find((r) => r.title);
     resize();
     const ro = new ResizeObserver(resize); ro.observe(hero);
 
-    // Souris (lissée pour un mouvement organique)
+    // Souris, suivie avec beaucoup d'inertie
     let mx = 0, my = 0, tx = 0, ty = 0, on = 0, target = 0;
     hero.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       const r = hero.getBoundingClientRect();
       tx = e.clientX - r.left; ty = e.clientY - r.top;
-      if (!target) { mx = tx; my = ty; }
+      if (!target && on < .02) { mx = tx; my = ty; }
       target = 1;
     });
     hero.addEventListener('pointerleave', () => (target = 0));
 
-    const N = 11, FOLLOW = 4;
+    const N = 9, FOLLOW = 2;
     const fil = Array.from({ length: N }, (_, i) => ({
-      a: (i / N) * Math.PI * 2 + Math.random() * .4, s: (.12 + Math.random() * .22) * (Math.random() < .5 ? -1 : 1),
-      ph: Math.random() * 10, off: (Math.random() - .5) * 26,
+      a: (i / N) * Math.PI * 2 + Math.random() * .3,
+      s: (.04 + Math.random() * .05) * (Math.random() < .5 ? -1 : 1),
+      ph: Math.random() * 10, ph2: Math.random() * 10,
     }));
 
-    // Tracé dentelé (déplacement du point milieu), régénéré à chaque image
-    const bolt = (x1: number, y1: number, x2: number, y2: number, amp: number, depth: number, pts: number[][]) => {
-      if (depth === 0) { pts.push([x2, y2]); return; }
-      const mxp = (x1 + x2) / 2, myp = (y1 + y2) / 2;
-      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
-      const d = (Math.random() - .5) * amp;
-      const nx = mxp - dy / L * d, ny = myp + dx / L * d;
-      bolt(x1, y1, nx, ny, amp / 2, depth - 1, pts);
-      bolt(nx, ny, x2, y2, amp / 2, depth - 1, pts);
+    // Filament lisse : somme d'ondes lentes, nulle à la base
+    const path = (sx: number, sy: number, ex: number, ey: number, f: typeof fil[0], amp: number) => {
+      const dx = ex - sx, dy = ey - sy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const pts: number[][] = [];
+      for (let i = 0; i <= 48; i++) {
+        const p = i / 48, env = Math.sin(p * Math.PI * .85);
+        const o = L * amp * env * (
+          .10 * Math.sin(p * 2.4 + t * .35 + f.ph) +
+          .04 * Math.sin(p * 6.1 - t * .55 + f.ph2) +
+          .012 * Math.sin(p * 15 + t * 1.1 + f.ph));
+        pts.push([sx + dx * p + nx * o, sy + dy * p + ny * o]);
+      }
+      return pts;
     };
     const stroke = (pts: number[][], width: number, color: string, blur: number) => {
       x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const xc = (pts[i][0] + pts[i + 1][0]) / 2, yc = (pts[i][1] + pts[i + 1][1]) / 2;
+        x.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc);
+      }
       x.lineWidth = width; x.strokeStyle = color; x.shadowBlur = blur; x.stroke();
     };
 
@@ -232,34 +240,32 @@ const trophy = results.find((r) => r.title);
     const draw = () => {
       if (!c.isConnected) { cancelAnimationFrame(raf); ro.disconnect(); return; }
       x.clearRect(0, 0, w, h);
-      on += (target - on) * .08; mx += (tx - mx) * .25; my += (ty - my) * .25;
+      on += (target - on) * .025; mx += (tx - mx) * .035; my += (ty - my) * .035;
 
-      // Cœur lumineux
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.1);
-      g.addColorStop(0, `rgba(185,44,242,${.28 + Math.sin(t * 2) * .04})`);
-      g.addColorStop(.5, 'rgba(185,44,242,.08)'); g.addColorStop(1, 'rgba(185,44,242,0)');
+      // Cœur, respiration lente
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
+      g.addColorStop(0, `rgba(185,44,242,${.18 + Math.sin(t * .8) * .03})`);
+      g.addColorStop(.6, 'rgba(185,44,242,.04)'); g.addColorStop(1, 'rgba(185,44,242,0)');
       x.fillStyle = g; x.fillRect(0, 0, w, h);
 
-      x.globalCompositeOperation = 'lighter'; x.shadowColor = '#b92cf2'; x.lineCap = 'round';
+      x.globalCompositeOperation = 'lighter'; x.shadowColor = 'rgba(185,44,242,.6)'; x.lineCap = 'round';
       fil.forEach((f, k) => {
-        const ang = f.a + Math.sin(t * f.s * 3 + f.ph) * .7 + t * f.s * .3;
-        let ex = cx + Math.cos(ang) * R, ey = cy + Math.sin(ang) * R;
-        if (k < FOLLOW && on > .01) {
-          // Les filaments suiveurs glissent de la paroi jusqu'au curseur
-          const px = mx + Math.cos(t * 2 + k * 2) * f.off, py = my + Math.sin(t * 2.3 + k) * f.off;
-          ex += (px - ex) * on; ey += (py - ey) * on;
-        }
-        const len = Math.hypot(ex - cx, ey - cy);
-        const sx = cx + (ex - cx) / len * R * .12, sy = cy + (ey - cy) / len * R * .12;
-        const pts: number[][] = [[sx, sy]];
-        bolt(sx, sy, ex, ey, Math.min(len * .22, 90), 6, pts);
+        const ang = f.a + Math.sin(t * f.s * 4 + f.ph) * .45 + t * f.s;
+        let ex = cx + Math.cos(ang) * R * .96, ey = cy + Math.sin(ang) * R * .96;
         const hot = k < FOLLOW ? on : 0;
-        stroke(pts, 4 + hot * 3, `rgba(185,44,242,${.12 + hot * .12})`, 18);
-        stroke(pts, 1.2, `rgba(234,210,255,${.45 + hot * .45})`, 8);
-        // Point d'impact
-        const ig = x.createRadialGradient(ex, ey, 0, ex, ey, 14 + hot * 10);
-        ig.addColorStop(0, `rgba(234,210,255,${.5 + hot * .4})`); ig.addColorStop(1, 'rgba(185,44,242,0)');
-        x.shadowBlur = 0; x.fillStyle = ig; x.fillRect(ex - 30, ey - 30, 60, 60);
+        if (hot > .002) {
+          const px = mx + Math.cos(t * .4 + k * 3) * 14, py = my + Math.sin(t * .5 + k) * 14;
+          ex += (px - ex) * hot; ey += (py - ey) * hot;
+        }
+        const len = Math.hypot(ex - cx, ey - cy) || 1;
+        const sx = cx + (ex - cx) / len * R * .1, sy = cy + (ey - cy) / len * R * .1;
+        const flick = .85 + Math.sin(t * 1.3 + f.ph * 3) * .15;
+        const pts = path(sx, sy, ex, ey, f, 1);
+        stroke(pts, 6, `rgba(185,44,242,${(.05 + hot * .05) * flick})`, 24);
+        stroke(pts, .9, `rgba(226,196,255,${(.22 + hot * .18) * flick})`, 6);
+        const ig = x.createRadialGradient(ex, ey, 0, ex, ey, 10);
+        ig.addColorStop(0, `rgba(226,196,255,${(.18 + hot * .12) * flick})`); ig.addColorStop(1, 'rgba(185,44,242,0)');
+        x.shadowBlur = 0; x.fillStyle = ig; x.fillRect(ex - 12, ey - 12, 24, 24);
       });
       x.globalCompositeOperation = 'source-over'; x.shadowBlur = 0;
       t += .016;
