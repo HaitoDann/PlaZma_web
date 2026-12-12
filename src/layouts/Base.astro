@@ -56,6 +56,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     </script>
   </head>
   <body>
+    <canvas id="filaments" class="filaments" aria-hidden="true" transition:persist></canvas>
     <a href="#main" class="skip-link">Aller au contenu</a>
     <span id="top"></span>
     <Nav />
@@ -65,6 +66,55 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <Footer />
 
     <script>
+      /* Filaments de plasma en fond, sur tout le site : longues courbes
+         lisses qui traversent l'écran et ondulent très lentement.
+         Canvas fixe, conservé entre les pages (transition:persist). */
+      const cv = document.getElementById('filaments') as HTMLCanvasElement | null;
+      if (cv && !cv.dataset.ready) {
+        cv.dataset.ready = '1';
+        const x = cv.getContext('2d')!;
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        let w = 0, h = 0;
+        const resize = () => {
+          w = innerWidth; h = innerHeight;
+          cv.width = w * dpr; cv.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize(); addEventListener('resize', resize);
+
+        // Chaque filament : une ligne de base inclinée + ondes lentes
+        const F = Array.from({ length: 7 }, (_, i) => ({
+          y: (i + .5) / 7, tilt: (Math.random() - .5) * .5,
+          a1: .05 + Math.random() * .07, f1: 1 + Math.random() * 1.4, s1: .05 + Math.random() * .06,
+          a2: .015 + Math.random() * .025, f2: 3 + Math.random() * 3, s2: .08 + Math.random() * .08,
+          ph: Math.random() * 10, drift: .03 + Math.random() * .04, alpha: .05 + Math.random() * .07,
+        }));
+        let t = Math.random() * 100;
+        const draw = () => {
+          x.clearRect(0, 0, w, h);
+          x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+          for (const f of F) {
+            const base = (f.y + Math.sin(t * f.drift + f.ph) * .08) * h;
+            x.beginPath();
+            for (let i = 0; i <= 80; i++) {
+              const p = i / 80, px = -40 + (w + 80) * p;
+              const py = base + (p - .5) * f.tilt * h
+                + Math.sin(p * Math.PI * f.f1 + t * f.s1 + f.ph) * f.a1 * h
+                + Math.sin(p * Math.PI * f.f2 - t * f.s2 + f.ph * 2) * f.a2 * h;
+              i ? x.lineTo(px, py) : x.moveTo(px, py);
+            }
+            const breathe = .75 + Math.sin(t * .2 + f.ph * 3) * .25;
+            x.shadowColor = 'rgba(185,44,242,.8)';
+            x.lineWidth = 8; x.shadowBlur = 30; x.strokeStyle = `rgba(185,44,242,${f.alpha * .35 * breathe})`; x.stroke();
+            x.lineWidth = 1; x.shadowBlur = 6; x.strokeStyle = `rgba(214,170,255,${f.alpha * breathe})`; x.stroke();
+          }
+          x.globalCompositeOperation = 'source-over'; x.shadowBlur = 0;
+          t += .016;
+          if (!still) requestAnimationFrame(draw);
+        };
+        draw();
+      }
+
       // Apparition au scroll + compteurs animés.
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const count = (el: HTMLElement) => {

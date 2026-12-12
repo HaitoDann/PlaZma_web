@@ -122,6 +122,9 @@ strong { color: var(--text); font-weight: 600; }
 .shead__t h2 { font-size: clamp(2.8rem, 7.5vw, 6.5rem); line-height: .82; }
 .shead__more { margin-left: auto; align-self: flex-end; }
 
+/* Filaments de plasma en fond (canvas dans Base.astro) */
+.filaments { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
 /* Fond quadrillé discret */
 .grid-bg {
   background-image:

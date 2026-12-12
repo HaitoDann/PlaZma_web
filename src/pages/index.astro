@@ -26,7 +26,6 @@ const trophy = results.find((r) => r.title);
   <!-- HERO -->
   <section class="hero grid-bg">
     <div class="hero__glow" aria-hidden="true"></div>
-    <canvas class="hero__plasma" id="plasma" aria-hidden="true"></canvas>
     <div class="container hero__in">
       <div class="hero__copy">
         <p class="kicker"><span class="dot"></span>&nbsp; Club esport · {site.game} · depuis 2018</p>
@@ -113,7 +112,6 @@ const trophy = results.find((r) => r.title);
     position: absolute; right: -10%; top: -20%; width: 80%; height: 140%; pointer-events: none;
     background: radial-gradient(closest-side, rgba(185, 44, 242, .32), rgba(185, 44, 242, .08) 55%, transparent);
   }
-  .hero__plasma { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .hero__in {
     position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 32px;
     min-height: min(820px, calc(100svh - var(--nav-h) - 56px)); padding-block: clamp(40px, 6vw, 80px);
@@ -155,8 +153,7 @@ const trophy = results.find((r) => r.title);
   @keyframes pulse { 50% { filter: drop-shadow(0 0 12px rgba(185, 44, 242, .6)) drop-shadow(0 0 40px rgba(185, 44, 242, .35)); } }
 
   @media (max-width: 860px) {
-    .hero__plasma { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .hero__in { grid-template-columns: 1fr; min-height: 0; }
+    .hero__in { grid-template-columns: 1fr; min-height: 0; }
     .hero__mark { order: -1; width: min(240px, 60vw); }
   }
 
@@ -171,106 +168,3 @@ const trophy = results.find((r) => r.title);
   @media (max-width: 820px) { .news-grid { grid-template-columns: 1fr; } .news-grid__lead { grid-row: auto; } }
 </style>
 
-<script>
-  /* Boule de plasma : des filaments partent du monogramme vers la paroi de
-     la boule ; quand le curseur entre dans le hero, plusieurs filaments
-     s'en détachent et vont le chercher. */
-  document.addEventListener('astro:page-load', () => {
-    const c = document.getElementById('plasma') as HTMLCanvasElement | null;
-    const hero = c?.parentElement;
-    const mark = document.querySelector<HTMLElement>('.hero__mark');
-    if (!c || !hero || !mark) return;
-    const x = c.getContext('2d')!;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, cx = 0, cy = 0, R = 0;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      const hr = hero.getBoundingClientRect(), mr = mark.getBoundingClientRect();
-      w = hr.width; h = hr.height;
-      c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cx = mr.left - hr.left + mr.width / 2; cy = mr.top - hr.top + mr.height / 2;
-      R = mr.width * 0.44;
-    };
-    resize();
-    const ro = new ResizeObserver(resize); ro.observe(hero);
-
-    // Souris, suivie avec beaucoup d'inertie
-    let mx = 0, my = 0, tx = 0, ty = 0, on = 0, target = 0;
-    hero.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const r = hero.getBoundingClientRect();
-      tx = e.clientX - r.left; ty = e.clientY - r.top;
-      if (!target && on < .02) { mx = tx; my = ty; }
-      target = 1;
-    });
-    hero.addEventListener('pointerleave', () => (target = 0));
-
-    const N = 9, FOLLOW = 2;
-    const fil = Array.from({ length: N }, (_, i) => ({
-      a: (i / N) * Math.PI * 2 + Math.random() * .3,
-      s: (.04 + Math.random() * .05) * (Math.random() < .5 ? -1 : 1),
-      ph: Math.random() * 10, ph2: Math.random() * 10,
-    }));
-
-    // Filament lisse : somme d'ondes lentes, nulle à la base
-    const path = (sx: number, sy: number, ex: number, ey: number, f: typeof fil[0], amp: number) => {
-      const dx = ex - sx, dy = ey - sy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
-      const pts: number[][] = [];
-      for (let i = 0; i <= 48; i++) {
-        const p = i / 48, env = Math.sin(p * Math.PI * .85);
-        const o = L * amp * env * (
-          .10 * Math.sin(p * 2.4 + t * .35 + f.ph) +
-          .04 * Math.sin(p * 6.1 - t * .55 + f.ph2) +
-          .012 * Math.sin(p * 15 + t * 1.1 + f.ph));
-        pts.push([sx + dx * p + nx * o, sy + dy * p + ny * o]);
-      }
-      return pts;
-    };
-    const stroke = (pts: number[][], width: number, color: string, blur: number) => {
-      x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const xc = (pts[i][0] + pts[i + 1][0]) / 2, yc = (pts[i][1] + pts[i + 1][1]) / 2;
-        x.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc);
-      }
-      x.lineWidth = width; x.strokeStyle = color; x.shadowBlur = blur; x.stroke();
-    };
-
-    let t = 0, raf = 0;
-    const draw = () => {
-      if (!c.isConnected) { cancelAnimationFrame(raf); ro.disconnect(); return; }
-      x.clearRect(0, 0, w, h);
-      on += (target - on) * .025; mx += (tx - mx) * .035; my += (ty - my) * .035;
-
-      // Cœur, respiration lente
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
-      g.addColorStop(0, `rgba(185,44,242,${.18 + Math.sin(t * .8) * .03})`);
-      g.addColorStop(.6, 'rgba(185,44,242,.04)'); g.addColorStop(1, 'rgba(185,44,242,0)');
-      x.fillStyle = g; x.fillRect(0, 0, w, h);
-
-      x.globalCompositeOperation = 'lighter'; x.shadowColor = 'rgba(185,44,242,.6)'; x.lineCap = 'round';
-      fil.forEach((f, k) => {
-        const ang = f.a + Math.sin(t * f.s * 4 + f.ph) * .45 + t * f.s;
-        let ex = cx + Math.cos(ang) * R * .96, ey = cy + Math.sin(ang) * R * .96;
-        const hot = k < FOLLOW ? on : 0;
-        if (hot > .002) {
-          const px = mx + Math.cos(t * .4 + k * 3) * 14, py = my + Math.sin(t * .5 + k) * 14;
-          ex += (px - ex) * hot; ey += (py - ey) * hot;
-        }
-        const len = Math.hypot(ex - cx, ey - cy) || 1;
-        const sx = cx + (ex - cx) / len * R * .1, sy = cy + (ey - cy) / len * R * .1;
-        const flick = .85 + Math.sin(t * 1.3 + f.ph * 3) * .15;
-        const pts = path(sx, sy, ex, ey, f, 1);
-        stroke(pts, 6, `rgba(185,44,242,${(.05 + hot * .05) * flick})`, 24);
-        stroke(pts, .9, `rgba(226,196,255,${(.22 + hot * .18) * flick})`, 6);
-        const ig = x.createRadialGradient(ex, ey, 0, ex, ey, 10);
-        ig.addColorStop(0, `rgba(226,196,255,${(.18 + hot * .12) * flick})`); ig.addColorStop(1, 'rgba(185,44,242,0)');
-        x.shadowBlur = 0; x.fillStyle = ig; x.fillRect(ex - 12, ey - 12, 24, 24);
-      });
-      x.globalCompositeOperation = 'source-over'; x.shadowBlur = 0;
-      t += .016;
-      if (!still) raf = requestAnimationFrame(draw);
-    };
-    draw();
-  });
-</script>
