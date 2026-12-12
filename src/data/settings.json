@@ -1,22 +1,6 @@
 {
-  "season": "OUAT · Saison 23",
-  "nextMatch": {
-    "date": "",
-    "competition": "",
-    "opponent": "",
-    "stream": ""
-  },
+  "season": "OUAT Saison 23",
   "recruitment": {
-    "open": false,
-    "roles": [],
-    "ctaUrl": ""
-  },
-  "socials": {
-    "discord": "",
-    "x": "",
-    "instagram": "",
-    "twitch": "",
-    "youtube": "",
-    "tiktok": ""
+    "open": false
   }
 }
