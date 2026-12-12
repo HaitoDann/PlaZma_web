@@ -1,47 +1,145 @@
 ---
+/* Roster : la Faille schématisée en 3D avec les 5 joueurs à leur poste,
+   fiche du joueur sélectionné à droite, puis tableau périodique de tout
+   l'effectif (joueurs + staff). Sélection côté navigateur. */
 import Base from '../layouts/Base.astro';
-import PlayerCard from '../components/PlayerCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import RiftMap from '../components/RiftMap.astro';
+import ElementTile from '../components/ElementTile.astro';
+import Champions from '../components/Champions.astro';
+import Flag from '../components/Flag.astro';
+import Mark from '../components/Mark.astro';
 import { site } from '../data/site';
-import { roster, staff, ROLE_ORDER } from '../data/content';
+import { roster, ROLE_ORDER, type Role } from '../data/content';
+import { roleLabel } from '../data/roles';
+import { elements } from '../data/elements';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const players = [...roster].sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+const first: Role = (players.find((p) => p.captain) ?? players[0]).role;
+const short: Record<Role, string> = { Top: 'TOP', Jungle: 'JGL', Mid: 'MID', ADC: 'ADC', Support: 'SUP' };
+const joined = (ym?: string) => ym
+  ? new Date(`${ym}-01T12:00`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+  : '';
 ---
 <Base title={`Roster · ${site.name}`}>
-  <header class="page-head container">
-    <h1>Le roster</h1>
-    <p>{site.season} · Joueurs et staff</p>
-  </header>
-  <section class="section">
-    <div class="container">
-      <p class="s-index"><b>01</b><i>/</i>Joueurs</p>
-      <ul class="cards">
-        {players.map((p, i) => (
-          <li data-reveal style={`transition-delay:${i * 60}ms`}>
-            <PlayerCard pseudo={p.pseudo} sub={p.role} realName={p.realName} country={p.country} index={i + 1}
-              photo={p.photo} href={`${base}/joueur/${p.slug}`} captain={p.captain} />
-          </li>
-        ))}
-      </ul>
-      {staff.length > 0 && (
-        <>
-          <p class="s-index staff"><b>02</b><i>/</i>Staff</p>
-          <ul class="cards">
-            {staff.map((s, i) => (
-              <li data-reveal style={`transition-delay:${i * 60}ms`}>
-                <PlayerCard pseudo={s.pseudo} sub={s.role} realName={s.realName} country={s.country} photo={s.photo} href={`${base}/joueur/${s.slug}`} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+  <div class="container">
+    <div class="top">
+      <SectionHead n="01" kicker={`${site.game} · ${site.season}`} title="L’équipe" as="h1" />
     </div>
-  </section>
+
+    <section class="stage">
+      <RiftMap players={players} selected={first} />
+
+      <div class="cards">
+        {players.map((p) => (
+          <article class:list={['card', { 'is-on': p.role === first }]} data-card={p.role} hidden={p.role !== first}>
+            <div class="card__pic">
+              {p.photo
+                ? <img src={`${base}/roster/${p.photo}`} alt={p.pseudo} loading="lazy" />
+                : <div class="card__ph"><Mark size="40%" title="" /></div>}
+            </div>
+            <div class="card__body">
+              <p class="kicker kicker--violet">{roleLabel[p.role]}{p.captain && ' · Capitaine'}</p>
+              <h2 class="card__name">{p.pseudo}</h2>
+              <dl class="card__kv">
+                {p.nationality && <><dt>Nationalité</dt><dd>{p.country && <Flag emoji={p.country} />} {p.nationality}</dd></>}
+                {p.age && <><dt>Âge</dt><dd>{p.age} ans</dd></>}
+                {p.joined && <><dt>Arrivée</dt><dd class="cap">{joined(p.joined)}</dd></>}
+              </dl>
+              {p.champions && p.champions.length > 0 && <div class="card__champs"><Champions names={p.champions} /></div>}
+              <a href={`${base}/joueur/${p.slug}`} class="textlink">Fiche complète →</a>
+            </div>
+          </article>
+        ))}
+        <div class="roles" role="tablist" aria-label="Postes">
+          {players.map((p) => (
+            <button type="button" class:list={['roles__b', { 'is-on': p.role === first }]} data-pick={p.role} aria-label={p.pseudo}>{short[p.role]}</button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <div class="filter" role="group" aria-label="Filtrer">
+        <button type="button" class="is-on" data-filter="all">Tous</button>
+        <button type="button" data-filter="joueur">Joueurs</button>
+        <button type="button" data-filter="staff">Staff</button>
+      </div>
+      <ul class="table">
+        {elements.map((el) => {
+          const pl = players.find((p) => p.slug === el.slug);
+          return (
+            <li data-kind={el.kind} data-tile={pl?.role} class:list={{ 'is-sel': pl?.role === first }}>
+              <ElementTile el={el} href={`${base}/joueur/${el.slug}`} />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </div>
 </Base>
 
 <style>
-  .cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-  .staff { margin-top: clamp(48px, 6vw, 72px); }
-  @media (max-width: 1000px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 620px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+  .top { padding-top: clamp(32px, 5vw, 64px); }
+  .stage { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: center; }
+  @media (max-width: 960px) { .stage { grid-template-columns: 1fr; } }
+
+  .cards { display: grid; gap: 10px; }
+  .card { display: grid; grid-template-columns: minmax(150px, 210px) 1fr; border: 1px solid var(--line); background: var(--surface); animation: card-in .5s var(--ease); }
+  .card[hidden] { display: none; }
+  @keyframes card-in { from { opacity: 0; transform: translateY(10px); } }
+  .card__pic { position: relative; min-height: 300px; background: var(--surface-2); overflow: hidden; }
+  .card__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .card__ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--line);
+    background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(255,255,255,.02) 10px 11px); }
+  .card__body { padding: clamp(20px, 2.4vw, 32px); display: flex; flex-direction: column; align-items: flex-start; }
+  .card__name { font-size: clamp(3rem, 5.5vw, 4.8rem); line-height: .9; margin: 8px 0 20px; }
+  .card__kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; }
+  .card__kv dt { color: var(--text-3); }
+  .card__kv dd { margin: 0; display: flex; align-items: center; gap: 8px; }
+  .cap::first-letter { text-transform: uppercase; }
+  .card__champs { margin-top: 20px; }
+  .card .textlink { margin-top: auto; padding-top: 20px; font-family: var(--font-mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; border: 0; }
+  @media (max-width: 520px) { .card { grid-template-columns: 1fr; } .card__pic { min-height: 0; aspect-ratio: 4 / 3; } }
+
+  .roles { display: flex; gap: 6px; }
+  .roles__b, .filter button {
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+    padding: 12px 14px; background: var(--surface); color: var(--text-2); border: 1px solid var(--line); transition: all .2s ease;
+  }
+  .roles__b { flex: 1; }
+  .roles__b:hover, .filter button:hover { color: var(--text); border-color: var(--violet-bright); }
+  .roles__b.is-on { background: var(--violet-bright); border-color: var(--violet-bright); color: #fff; }
+
+  .table-wrap { margin-top: clamp(64px, 8vw, 112px); }
+  .filter { display: flex; gap: 6px; margin-bottom: 20px; }
+  .filter button.is-on { color: var(--text); border-color: var(--violet-bright); }
+  .table { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .table li { transition: opacity .3s ease; }
+  .table li.is-off { opacity: .15; pointer-events: none; }
+  .table li.is-sel :global(.elt) { border-color: var(--violet-bright); background: linear-gradient(160deg, var(--violet-soft), var(--surface) 80%); box-shadow: 0 0 36px -8px var(--glow); }
+  .table li.is-sel :global(.elt__sym) { color: var(--violet); }
 </style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector('.stage');
+    if (!root) return;
+    const pick = (role: string) => {
+      document.querySelectorAll<HTMLElement>('[data-rift] .pin').forEach((p) => p.classList.toggle('is-on', p.dataset.role === role));
+      document.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => (c.hidden = c.dataset.card !== role));
+      document.querySelectorAll<HTMLElement>('.roles__b').forEach((b) => b.classList.toggle('is-on', b.dataset.pick === role));
+      document.querySelectorAll<HTMLElement>('[data-tile]').forEach((t) => t.classList.toggle('is-sel', t.dataset.tile === role));
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]');
+      if (b) pick(b.dataset.pick!);
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach((x) => x.classList.toggle('is-on', x === btn));
+      document.querySelectorAll<HTMLElement>('.table li').forEach((li) => li.classList.toggle('is-off', f !== 'all' && li.dataset.kind !== f));
+    }));
+  });
+</script>

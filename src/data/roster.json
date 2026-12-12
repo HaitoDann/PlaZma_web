@@ -1,0 +1,81 @@
+[
+  {
+    "pseudo": "Boulou",
+    "role": "Top",
+    "slug": "boulou",
+    "age": 22,
+    "photo": "boulou.webp",
+    "champions": [
+      "Ornn",
+      "Garen",
+      "Irelia"
+    ],
+    "bio": "Boulou a rejoint le club en août 2025. Il se démarque par un style ultra agressif en lane, il est capable du pire comme du meilleur. Force tranquille dans les moments de haute tension, c’est un teammate sur lequel on peut s’appuyer.",
+    "country": "🇫🇷",
+    "nationality": "France",
+    "joined": "2025-08"
+  },
+  {
+    "pseudo": "Naiko",
+    "role": "Jungle",
+    "slug": "naiko",
+    "age": 21,
+    "champions": [
+      "Talon",
+      "Pantheon",
+      "Shen"
+    ],
+    "bio": "Naiko a rejoint le club en juin 2026. C’est un joueur intuitif et explosif, il se démarque par ses mécaniques et ses champions agressifs.",
+    "country": "🇫🇷",
+    "nationality": "France",
+    "joined": "2026-06"
+  },
+  {
+    "pseudo": "Lakraël",
+    "role": "Mid",
+    "slug": "lakrael",
+    "captain": true,
+    "photo": "lakrael.webp",
+    "age": 23,
+    "champions": [
+      "Neeko",
+      "Syndra",
+      "Ahri"
+    ],
+    "bio": "Lakraël a rejoint le club en août 2025. Il s’est rapidement imposé comme un pilier de stabilité dans les games ; son leadership et son franc-parler l’ont propulsé assez naturellement dans le rôle de capitaine.",
+    "country": "🇫🇷",
+    "nationality": "France",
+    "joined": "2025-08"
+  },
+  {
+    "pseudo": "Ke1d0",
+    "role": "ADC",
+    "slug": "ke1d0",
+    "age": 21,
+    "champions": [
+      "Jinx",
+      "Ashe",
+      "Xayah"
+    ],
+    "bio": "Ke1d0 a rejoint le club en août 2025. Central dans les compositions de l’équipe, il sait monter en puissance et devenir une vraie menace en fin de partie.",
+    "country": "🇫🇷",
+    "nationality": "France",
+    "joined": "2025-08"
+  },
+  {
+    "pseudo": "Joordy",
+    "role": "Support",
+    "slug": "joordy",
+    "age": 21,
+    "photo": "joordy.webp",
+    "champions": [
+      "Nami",
+      "Lulu",
+      "Milio"
+    ],
+    "bio": "Joordy a rejoint le club en avril 2026. Gardien et clown de l’équipe, il est capable de dynamiter toute la carte.",
+    "country": "🇫🇷",
+    "nationality": "France",
+    "joined": "2026-04"
+  }
+]

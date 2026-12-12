@@ -1,0 +1,148 @@
+---
+/* Faille de l'invocateur schématisée, posée en 3D. Les joueurs sont des
+   « balises » : un point au sol + une tige verticale + une étiquette.
+   La tige est un enfant du plan 3D redressé face caméra, donc toujours
+   exactement au-dessus de son point, quelle que soit la taille d'écran.
+   Base PlaZma (bleue) en bas à gauche, base adverse en haut à droite. */
+import type { Player, Role } from '../data/content';
+
+interface Props { players: Player[]; selected: Role; }
+const { players, selected } = Astro.props;
+
+const short: Record<Role, string> = { Top: 'TOP', Jungle: 'JGL', Mid: 'MID', ADC: 'ADC', Support: 'SUP' };
+// Position au sol (% du plan) + hauteur de la tige (px)
+const spot: Record<Role, { x: number; y: number; h: number }> = {
+  Top:     { x: 10, y: 26, h: 78 },
+  Jungle:  { x: 27, y: 47, h: 52 },
+  Mid:     { x: 50, y: 50, h: 96 },
+  ADC:     { x: 64, y: 90, h: 112 },
+  Support: { x: 78, y: 90, h: 52 },
+};
+// Tourelles le long des lanes (coordonnées SVG 0-100)
+const towers = [
+  [10, 70], [10, 44], [10, 18], [30, 10], [56, 10], [82, 10],
+  [30, 90], [56, 90], [90, 82], [90, 56], [90, 30], [70, 10],
+  [28, 72], [38, 62], [62, 38], [72, 28],
+];
+const camps = [[24, 36], [36, 26], [20, 58], [44, 70], [64, 80], [76, 64], [56, 30], [80, 42]];
+---
+<div class="rift" data-rift>
+  <div class="rift__plane">
+    <svg class="rift__map" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="rf-blue"><stop offset="0" stop-color="#b92cf2" stop-opacity=".55" /><stop offset="1" stop-color="#b92cf2" stop-opacity="0" /></radialGradient>
+        <radialGradient id="rf-red"><stop offset="0" stop-color="#f1eef6" stop-opacity=".16" /><stop offset="1" stop-color="#f1eef6" stop-opacity="0" /></radialGradient>
+        <linearGradient id="rf-river" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#cf7cff" stop-opacity="0" /><stop offset=".5" stop-color="#cf7cff" stop-opacity=".22" /><stop offset="1" stop-color="#cf7cff" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <!-- Rivière -->
+      <path class="river" d="M14 14 C 34 30, 40 44, 50 50 S 70 72, 86 86" />
+      <path class="river river--flow" d="M14 14 C 34 30, 40 44, 50 50 S 70 72, 86 86" />
+      <!-- Lanes -->
+      <g class="lanes">
+        <path id="rf-top" d="M10 86 L10 10 L86 10" />
+        <path id="rf-mid" d="M14 86 L86 14" />
+        <path id="rf-bot" d="M14 90 L90 90 L90 14" />
+      </g>
+      <!-- Vagues de sbires qui circulent -->
+      <g class="waves">
+        <path d="M10 86 L10 10 L86 10" /><path d="M14 86 L86 14" /><path d="M14 90 L90 90 L90 14" />
+        <path class="rev" d="M10 86 L10 10 L86 10" /><path class="rev" d="M14 86 L86 14" /><path class="rev" d="M14 90 L90 90 L90 14" />
+      </g>
+      <!-- Camps de jungle -->
+      {camps.map(([x, y]) => <circle class="camp" cx={x} cy={y} r=".9" />)}
+      <!-- Tourelles -->
+      {towers.map(([x, y]) => <rect class:list={['tower', { 'is-enemy': x > y }]} x={x - 1.1} y={y - 1.1} width="2.2" height="2.2" transform={`rotate(45 ${x} ${y})`} />)}
+      <!-- Bases -->
+      <circle cx="9" cy="91" r="16" fill="url(#rf-blue)" />
+      <circle cx="91" cy="9" r="14" fill="url(#rf-red)" />
+      <polygon class="nexus" points="9,86.5 12.9,88.75 12.9,93.25 9,95.5 5.1,93.25 5.1,88.75" />
+      <polygon class="nexus is-enemy" points="91,4.5 94.9,6.75 94.9,11.25 91,13.5 87.1,11.25 87.1,6.75" />
+    </svg>
+
+    {players.map((p) => {
+      const s = spot[p.role];
+      return (
+        <div class:list={['pin', { 'is-on': p.role === selected }]} data-role={p.role} style={`left:${s.x}%;top:${s.y}%;--h:${s.h}px`}>
+          <span class="pin__ring"></span>
+          <button type="button" class="pin__post" data-pick={p.role} aria-label={`${p.pseudo}, ${p.role}`}>
+            <span class="pin__tag"><em>{short[p.role]}</em><b>{p.pseudo}</b></span>
+            <span class="pin__stem"></span>
+          </button>
+        </div>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .rift { --rx: 56deg; --rz: -22deg; position: relative; height: clamp(380px, 42vw, 560px); perspective: 1200px; perspective-origin: 50% 30%; }
+  .rift__plane {
+    position: absolute; left: 50%; top: 47%; width: min(70%, 460px); aspect-ratio: 1; margin: 0; translate: -50% -50%;
+    transform: rotateX(var(--rx)) rotateZ(var(--rz)); transform-style: preserve-3d;
+    background:
+      linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 8.33% 8.33%,
+      linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 8.33% 8.33%,
+      radial-gradient(70% 70% at 50% 50%, #1f1230, #0f0c15 75%);
+    border: 1px solid #3a2a4c; border-radius: 14px;
+    box-shadow: 0 0 0 1px rgba(185,44,242,.08), 0 40px 120px -20px rgba(185,44,242,.45);
+  }
+  .rift__map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .river { fill: none; stroke: url(#rf-river); stroke-width: 7; stroke-linecap: round; }
+  .river--flow { stroke: #cf7cff; stroke-opacity: .25; stroke-width: .35; stroke-dasharray: 1.5 4; animation: flow 6s linear infinite; }
+  .lanes path { fill: none; stroke: rgba(207,124,255,.28); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .lanes path { stroke-width: 6; stroke: rgba(207,124,255,.12); }
+  .waves path { fill: none; stroke: #ead2ff; stroke-width: .6; stroke-linecap: round; stroke-dasharray: .6 30; animation: wave 9s linear infinite; opacity: .7; }
+  .waves path.rev { stroke: #f1eef6; opacity: .25; animation-direction: reverse; animation-duration: 11s; }
+  .camp { fill: rgba(207,124,255,.35); }
+  .tower { fill: #b92cf2; }
+  .tower.is-enemy { fill: #6d6778; }
+  .nexus { fill: #b92cf2; filter: drop-shadow(0 0 2px #b92cf2); animation: beat 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .nexus.is-enemy { fill: #6d6778; filter: none; animation: none; }
+  @keyframes flow { to { stroke-dashoffset: -11; } }
+  @keyframes wave { to { stroke-dashoffset: -61.2; } }
+  @keyframes beat { 50% { transform: scale(1.12); } }
+
+  /* Balises joueurs */
+  .pin { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+  .pin__ring {
+    position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--violet-bright); box-shadow: 0 0 12px var(--glow); transition: background .3s ease, transform .3s var(--ease);
+  }
+  .pin.is-on .pin__ring { background: var(--violet-bright); }
+  .pin.is-on .pin__ring::after {
+    content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--violet-bright);
+    animation: ping 2s var(--ease) infinite;
+  }
+  @keyframes ping { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+
+  /* Tige redressée face caméra : annule la rotation du plan */
+  .pin__post {
+    position: absolute; left: 0; bottom: 0; display: flex; flex-direction: column; align-items: center;
+    transform-origin: 50% 100%; transform: translateX(-50%) rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx)));
+    background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit;
+  }
+  .pin__stem { width: 1px; height: var(--h); background: linear-gradient(rgba(207,124,255,.8), rgba(207,124,255,.15)); transition: height .5s var(--ease), background .3s; }
+  .pin.is-on .pin__stem { width: 2px; background: linear-gradient(#ead2ff, var(--violet-bright)); box-shadow: 0 0 10px var(--glow); }
+  .pin__tag {
+    display: flex; align-items: center; gap: 10px; white-space: nowrap;
+    padding: 7px 14px 7px 7px; background: rgba(20, 18, 26, .92); border: 1px solid var(--line);
+    transition: background .3s ease, border-color .3s ease, box-shadow .3s ease, transform .3s var(--ease);
+  }
+  .pin__tag em { font-style: normal; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .1em; padding: 5px 7px; background: var(--surface-2); color: var(--text-2); }
+  .pin__tag b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; letter-spacing: .02em; text-transform: uppercase; }
+  .pin__post:hover .pin__tag, .pin__post:focus-visible .pin__tag { border-color: var(--violet-bright); transform: translateY(-3px); }
+  .pin.is-on .pin__tag { background: var(--violet-bright); border-color: var(--violet-bright); box-shadow: 0 0 32px -4px var(--glow); }
+  .pin.is-on .pin__tag em { background: rgba(0,0,0,.25); color: #fff; }
+
+  @media (max-width: 700px) {
+    .rift { height: 300px; }
+    .rift__plane { width: 78%; top: 58%; }
+    .pin__tag { padding: 5px 9px 5px 5px; gap: 6px; }
+    .pin__tag b { font-size: .9rem; }
+    .pin__tag em { font-size: .55rem; padding: 3px 5px; }
+    .pin__stem { height: calc(var(--h) * .6); }
+  }
+  @media (prefers-reduced-motion: reduce) { .waves, .river--flow { display: none; } }
+</style>
