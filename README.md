@@ -16,7 +16,7 @@ roster, staff, palmarès, actualités, recrutement et contact.
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321/PlaZma_web
+npm run dev      # http://localhost:4321
 npm run build    # génère dist/
 npm run preview  # prévisualise le build
 ```
@@ -55,5 +55,5 @@ décore pas. **Jamais** de dégradé cyan→violet.
 Pousser sur `main` déclenche le build et la mise en ligne via GitHub Pages.
 Penser à activer **Settings → Pages → Source : GitHub Actions** sur le dépôt.
 
-URL de production (project page) : `https://haitodann.github.io/PlaZma_web/`
+URL de production : `https://plazmaesport.fr` (domaine personnalisé, fichier `public/CNAME`)
 Pour un domaine personnalisé, voir les commentaires dans `astro.config.mjs`.
