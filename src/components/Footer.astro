@@ -45,7 +45,7 @@ const cols = [
     )}
   </div>
 
-  <div class="container footer__giant" aria-hidden="true"><Wordmark /></div>
+  <div class="container footer__giant" aria-hidden="true"><span>PLAZMA</span></div>
 
   <div class="container footer__bottom">
     <span class="num">© {year} {site.name}</span>
@@ -55,27 +55,32 @@ const cols = [
 </footer>
 
 <style>
-  .footer { background: var(--bg-2); border-top: 1px solid var(--line); margin-top: clamp(32px, 5vw, 64px); overflow: hidden; }
-  .footer__top { display: flex; align-items: flex-start; gap: 40px; flex-wrap: wrap; padding-block: 48px 24px; }
+  .footer { position: relative; background: var(--bg-2); border-top: 1px solid var(--line); margin-top: clamp(48px, 6vw, 96px); overflow: hidden; }
+  .footer::before {
+    content: ''; position: absolute; left: 50%; bottom: -30%; width: 90%; height: 80%; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(185, 44, 242, .22), transparent);
+  }
+  .footer > * { position: relative; }
+  .footer__top { display: flex; align-items: flex-start; gap: 40px; flex-wrap: wrap; padding-block: 56px 24px; }
   .footer__brand { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; }
-  .footer__mark { color: var(--violet-bright); }
+  .footer__mark { color: var(--violet-bright); filter: drop-shadow(0 0 10px var(--glow)); }
   .footer__nav { display: flex; gap: clamp(32px, 6vw, 88px); flex-wrap: wrap; margin-left: auto; }
   .footer__col { display: grid; gap: 10px; align-content: start; }
-  .footer__h { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); margin-bottom: 4px; }
-  .footer__col a { color: var(--text-2); font-size: 0.92rem; }
-  .footer__col a:hover { color: var(--violet-ink); }
+  .footer__h { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+  .footer__col a { color: var(--text-2); font-size: 0.95rem; }
+  .footer__col a:hover { color: var(--violet); }
   .footer__socials { display: flex; gap: 14px; }
   .footer__socials a { color: var(--text-2); }
-  .footer__socials a:hover { color: var(--text); }
+  .footer__socials a:hover { color: var(--violet); }
   .footer__giant {
-    font-size: clamp(4rem, 21.5vw, 17.5rem); line-height: .78; letter-spacing: -0.045em;
-    padding-top: 8px; margin-bottom: -0.12em;
+    font-family: var(--font-display); font-size: clamp(5rem, 30vw, 27rem); line-height: .78; letter-spacing: -0.01em;
+    text-align: center; margin-bottom: -0.1em; padding-top: 12px;
+    color: transparent; -webkit-text-stroke: 1px rgba(207, 124, 255, .28);
   }
-  .footer__giant :global(.wm) { color: var(--surface-2); }
   .footer__bottom {
     position: relative; display: flex; gap: 20px; flex-wrap: wrap;
     padding-block: 20px; border-top: 1px solid var(--line); background: var(--bg-2);
-    font-size: 0.82rem; color: var(--text-3);
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3);
   }
   .footer__fine { margin-left: auto; }
   @media (max-width: 640px) { .footer__nav { margin-left: 0; width: 100%; } }

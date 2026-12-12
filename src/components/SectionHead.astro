@@ -1,0 +1,13 @@
+---
+/* En-tête de section : « 03 » en contour + libellé mono + titre condensé. */
+interface Props { n: string; kicker: string; title: string; as?: 'h1' | 'h2'; }
+const { n, kicker, title, as: Tag = 'h2' } = Astro.props;
+---
+<header class="shead">
+  <span class="shead__n" aria-hidden="true">{n}</span>
+  <div class="shead__t">
+    <span class="kicker">{kicker}</span>
+    <Tag>{title}</Tag>
+  </div>
+  {Astro.slots.has('default') && <div class="shead__more"><slot /></div>}
+</header>

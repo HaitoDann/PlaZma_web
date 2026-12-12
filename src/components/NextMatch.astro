@@ -1,0 +1,74 @@
+---
+/* Carte « prochain match » (fond clair) avec compte à rebours.
+   Sans match programmé : carte « saison en cours ». */
+import { site, nextMatch } from '../data/site';
+
+const d = nextMatch ? new Date(nextMatch.date) : null;
+const day = d?.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const hour = d?.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const stream = nextMatch?.stream?.replace(/^https?:\/\/(www\.)?/, '');
+---
+{nextMatch ? (
+  <article class="nm">
+    <span class="nm__bg" aria-hidden="true">VS</span>
+    <p class="nm__k">Prochain match · {nextMatch.competition}</p>
+    <h2 class="nm__vs">PlaZma <em>vs</em> {nextMatch.opponent}</h2>
+    <div class="nm__row">
+      <dl class="nm__meta">
+        <div><dt>Date</dt><dd>{day}</dd></div>
+        <div><dt>Heure</dt><dd>{hour}</dd></div>
+        {stream && <div><dt>Diffusion</dt><dd><a href={nextMatch.stream} target="_blank" rel="noopener">{stream}</a></dd></div>}
+      </dl>
+      <div class="nm__cd" data-countdown={nextMatch.date} aria-label="Compte à rebours">
+        {['Jours', 'H', 'Min', 'S'].map((u) => <div><b class="num">--</b><span>{u}</span></div>)}
+      </div>
+    </div>
+  </article>
+) : (
+  <article class="nm nm--idle">
+    <span class="nm__bg" aria-hidden="true">23</span>
+    <p class="nm__k">Compétition en cours</p>
+    <h2 class="nm__vs">{site.season}</h2>
+    <p class="nm__idle">Les prochaines rencontres seront annoncées ici et sur le calendrier.</p>
+  </article>
+)}
+
+<style>
+  .nm {
+    position: relative; overflow: hidden; background: var(--paper); color: var(--ink);
+    padding: clamp(28px, 4vw, 56px);
+  }
+  .nm__bg {
+    position: absolute; right: -0.04em; bottom: -0.2em; pointer-events: none;
+    font-family: var(--font-display); font-size: clamp(10rem, 26vw, 22rem); line-height: 1; color: rgba(11,10,15,.06);
+  }
+  .nm__k { position: relative; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--violet-deep); }
+  .nm__vs { position: relative; color: var(--ink); font-size: clamp(3rem, 8vw, 7rem); line-height: .85; margin: 16px 0 28px; }
+  .nm__vs em { font-style: normal; font-size: .42em; color: var(--violet-bright); vertical-align: .55em; margin-inline: .2em; }
+  .nm__row { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .nm__meta { display: flex; gap: clamp(20px, 4vw, 44px); flex-wrap: wrap; }
+  .nm__meta dt { font-size: 0.85rem; color: #6b6577; }
+  .nm__meta dd { margin: 4px 0 0; font-weight: 600; font-size: 1.05rem; }
+  .nm__meta a:hover { color: var(--violet-deep); }
+  .nm__cd { display: flex; gap: 8px; }
+  .nm__cd div { display: grid; justify-items: center; gap: 4px; min-width: 66px; padding: 12px 8px; background: var(--ink); color: var(--text); }
+  .nm__cd b { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1; }
+  .nm__cd span { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
+  .nm__idle { position: relative; color: #4c4657; max-width: 46ch; }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
+      const end = new Date(el.dataset.countdown!).getTime();
+      const cells = el.querySelectorAll('b');
+      const tick = () => {
+        let s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+        const v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+        v.forEach((n, i) => (cells[i].textContent = String(n).padStart(2, '0')));
+        if (s > 0 && el.isConnected) setTimeout(tick, 1000);
+      };
+      tick();
+    });
+  });
+</script>

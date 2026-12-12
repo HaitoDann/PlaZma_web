@@ -1,43 +1,47 @@
 /* =========================================================================
-   PlaZma — Design system « Nuit & Lilas »
-   Fond quasi noir teinté, texte blanc cassé, violet dosé (règle 60-30-10) :
-   lilas désaturé pour les accents, violet du logo en signaux ponctuels.
-   Signature : sections numérotées (01 / Le projet), filets fins,
-   titres larges en capitales, logotype géant en pied de page.
+   PlaZma — Design system « Plasma »
+   Fond noir teinté, violet du logo poussé plus vif (halos, signaux),
+   titres condensés très gras en capitales (Anton), libellés en mono,
+   numéros de section en contour. Vert / rouge réservés aux V / D.
    ========================================================================= */
 
 :root {
-  /* Neutres sombres légèrement teintés de violet (jamais de noir pur) */
-  --bg: #0b0a0d;
-  --bg-2: #100e13;
-  --surface: #15131a;
-  --surface-2: #1c1922;
-  --line: #27232e;
-  --line-soft: #1d1a22;
-  --ink: #0b0a0d;
+  /* Neutres sombres teintés de violet */
+  --bg: #0b0a0f;
+  --bg-2: #0e0c13;
+  --surface: #14121a;
+  --surface-2: #1b1823;
+  --line: #2a2533;
+  --line-soft: #1c1923;
+  --ink: #0b0a0f;
+  --paper: #f4f1fa;          /* carte claire « prochain match » */
 
-  /* Violet PlaZma, en trois doses :
-     - lilas désaturé pour les accents de texte et l'état actif
-     - violet du logo, réservé aux petits signaux (points, traits, logo)
-     - prune très sombre pour les fonds teintés */
-  --violet: #b99ae6;
-  --violet-bright: #a923d6;
-  --violet-soft: #24182f;
-  --violet-ink: #d9c6f5;
+  /* Violet PlaZma, même teinte que le logo (#a923d6) en plus vif */
+  --violet-bright: #b92cf2;  /* signal : points, filets, boutons, halos */
+  --violet: #cf7cff;         /* accent texte lisible sur fond sombre */
+  --violet-deep: #7a1fb0;    /* texte violet sur fond clair */
+  --violet-soft: #22132f;    /* fonds teintés */
+  --violet-ink: #ead2ff;
+  --glow: rgba(185, 44, 242, .45);
 
-  --text: #ece9ef;
-  --text-2: #a7a2ae;
-  --text-3: #6f6a77;
+  /* Résultats */
+  --win: #a3e635;
+  --loss: #f43f5e;
+
+  --text: #f1eef6;
+  --text-2: #a8a2b2;
+  --text-3: #6d6778;
 
   --gold: #d8b768;
 
   --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Archivo', 'Instrument Sans', sans-serif;
+  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
 
   --maxw: 1320px;
   --gutter: clamp(16px, 4vw, 48px);
-  --nav-h: 64px;
-  --radius: 6px;
+  --nav-h: 68px;
+  --radius: 4px;
   --ease: cubic-bezier(.22, 1, .36, 1);
 
   color-scheme: dark;
@@ -67,19 +71,18 @@ body {
   overflow-x: hidden;
 }
 
-/* Titres : Archivo élargi, très gras, capitales serrées */
+/* Titres : Anton, condensé très gras, capitales */
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 118%;
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.005em;
   text-transform: uppercase;
   color: var(--text);
 }
-h1 { font-size: clamp(3rem, 8vw, 6.5rem); }
-h2 { font-size: clamp(2.2rem, 5vw, 4rem); }
-h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); }
+h1 { font-size: clamp(3.4rem, 9vw, 7.5rem); }
+h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
+h3 { font-size: clamp(1.3rem, 2vw, 1.7rem); letter-spacing: 0.01em; }
 
 p { color: var(--text-2); }
 a { color: inherit; text-decoration: none; transition: color .15s ease; }
@@ -102,19 +105,46 @@ strong { color: var(--text); font-weight: 600; }
 
 /* Petit libellé */
 .kicker {
-  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3);
+  font-family: var(--font-mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3);
 }
+.kicker--violet { color: var(--violet); }
+
+/* En-tête de section : numéro en contour + libellé mono + grand titre + filet */
+.shead {
+  display: flex; align-items: flex-end; gap: clamp(14px, 2vw, 28px); flex-wrap: wrap;
+  border-bottom: 1px solid var(--text); padding-bottom: clamp(14px, 2vw, 22px); margin-bottom: clamp(28px, 4vw, 56px);
+}
+.shead__n {
+  font-family: var(--font-display); font-size: clamp(4rem, 10vw, 8.5rem); line-height: .78;
+  color: transparent; -webkit-text-stroke: 2px var(--violet-bright);
+}
+.shead__t { display: grid; gap: 6px; }
+.shead__t h2 { font-size: clamp(2.8rem, 7.5vw, 6.5rem); line-height: .82; }
+.shead__more { margin-left: auto; align-self: flex-end; }
+
+/* Fond quadrillé discret */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Badges résultat */
+.res { display: inline-grid; place-items: center; width: 40px; height: 40px; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.res--w { background: var(--win); }
+.res--l { background: var(--loss); color: #fff; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  font-family: var(--font); font-weight: 600; font-size: 0.95rem;
-  padding: 13px 22px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  font-family: var(--font-mono); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 15px 24px; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
   transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .btn svg { width: 17px; height: 17px; transition: transform .15s ease; }
 .btn:hover svg { transform: translateX(3px); }
-.btn--primary { background: var(--text); color: var(--bg); border-color: var(--text); }
-.btn--primary:hover { background: var(--violet-ink); border-color: var(--violet-ink); }
+.btn--primary { background: var(--violet-bright); color: #fff; border-color: var(--violet-bright); box-shadow: 0 0 32px -6px var(--glow); }
+.btn--primary:hover { background: #c84cff; border-color: #c84cff; box-shadow: 0 0 44px -4px var(--glow); }
 .btn--ghost { background: var(--surface); color: var(--text); }
 .btn--ghost:hover { border-color: var(--violet); color: var(--violet-ink); }
 
@@ -129,7 +159,7 @@ strong { color: var(--text); font-weight: 600; }
 
 /* Pastille de catégorie d'actu */
 .tag {
-  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  display: inline-block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--violet);
 }
 
@@ -149,11 +179,11 @@ strong { color: var(--text); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; transform: none; } }
 
 /* Point lumineux (signal violet du logo) */
-.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--violet-bright); box-shadow: 0 0 0 3px rgba(169,35,214,.18); }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--violet-bright); box-shadow: 0 0 10px 1px var(--glow); }
 
 /* En-tête de page (pages internes, façon Solary) */
-.page-head { padding-block: clamp(48px, 7vw, 96px) clamp(32px, 4vw, 48px); border-bottom: 1px solid var(--line); text-align: center; }
-.page-head h1 { font-size: clamp(2.8rem, 7vw, 5.5rem); }
+.page-head { padding-block: clamp(48px, 7vw, 96px) clamp(32px, 4vw, 48px); border-bottom: 1px solid var(--line); }
+.page-head h1 { font-size: clamp(3.4rem, 10vw, 8rem); }
 .page-head p { margin-top: 14px; }
 
 /* Transitions entre pages (View Transitions) */
