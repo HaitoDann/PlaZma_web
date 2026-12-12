@@ -27,7 +27,7 @@ const players = roster.filter((p) => d.players.includes(p.slug));
     </header>
 
     {d.cover && (
-      <div class="container"><img class="art__cover" src={`${base}/actus/${d.cover}`} alt="" /></div>
+      <div class="container"><img class="art__cover" src={`${base}/actus/${d.cover.split('/').pop()}`} alt="" /></div>
     )}
 
     <div class="container art__body prose"><Content /></div>

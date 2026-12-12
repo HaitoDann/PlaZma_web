@@ -69,8 +69,11 @@ export const slugify = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export const roster = rosterData as Player[];
-export const staff = staffData as StaffMember[];
+// L'interface Pages CMS enregistre les images avec leur chemin (« /roster/x.webp ») :
+// on ne garde que le nom de fichier.
+const file = (f?: string) => f ? f.split('/').pop() : undefined;
+export const roster = (rosterData as Player[]).map((p) => ({ ...p, photo: file(p.photo) }));
+export const staff = (staffData as StaffMember[]).map((s) => ({ ...s, photo: file(s.photo) }));
 
 /* ---- PALMARÈS (historique sportif, du plus marquant au plus ancien) ---- */
 export const results = resultsData as Result[];

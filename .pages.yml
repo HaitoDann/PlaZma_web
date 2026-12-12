@@ -1,0 +1,178 @@
+# Interface d'administration Pages CMS (https://pagescms.org)
+# Se connecter avec GitHub sur app.pagescms.org, ouvrir le dépôt PlaZma_web.
+# Chaque enregistrement crée un commit sur main → le site se republie seul.
+
+media:
+  - name: roster
+    label: Photos des joueurs
+    input: public/roster
+    output: /roster
+    extensions: [webp, jpg, jpeg, png]
+  - name: actus
+    label: Images des actus
+    input: public/actus
+    output: /actus
+    extensions: [webp, jpg, jpeg, png]
+
+content:
+  # ---------- Prochain match, saison, recrutement, réseaux ----------
+  - name: settings
+    label: Réglages du club
+    type: file
+    path: src/data/settings.json
+    fields:
+      - { name: season, label: Compétition en cours (pastille du menu), type: string }
+      - name: nextMatch
+        label: Prochain match (laisser vide pour masquer)
+        type: object
+        fields:
+          - { name: date, label: Date et heure, type: date, options: { time: true, format: "yyyy-MM-dd'T'HH:mm" } }
+          - { name: competition, label: Compétition, type: string }
+          - { name: opponent, label: Adversaire, type: string }
+          - { name: stream, label: Lien de diffusion, type: string }
+      - name: recruitment
+        label: Recrutement
+        type: object
+        fields:
+          - { name: open, label: Recrutement ouvert, type: boolean }
+          - { name: roles, label: Postes recherchés, type: string, list: true }
+          - { name: ctaUrl, label: Lien pour postuler (Discord), type: string }
+      - name: socials
+        label: Réseaux sociaux (vide = masqué)
+        type: object
+        fields:
+          - { name: discord, label: Discord, type: string }
+          - { name: x, label: X / Twitter, type: string }
+          - { name: instagram, label: Instagram, type: string }
+          - { name: twitch, label: Twitch, type: string }
+          - { name: youtube, label: YouTube, type: string }
+          - { name: tiktok, label: TikTok, type: string }
+
+  # ---------- Calendrier ----------
+  - name: matches
+    label: Matchs (calendrier)
+    type: file
+    path: src/data/matches.json
+    list: true
+    fields:
+      - { name: date, label: Date et heure, type: date, required: true, options: { time: true, format: "yyyy-MM-dd'T'HH:mm" } }
+      - { name: competition, label: Compétition, type: string, required: true }
+      - { name: title, label: Étape (ex. Journée 3), type: string }
+      - { name: opponent, label: Adversaire, type: string }
+      - { name: score, label: Score (une fois joué, ex. 1-0), type: string }
+      - { name: stream, label: Lien de diffusion, type: string }
+
+  # ---------- Palmarès ----------
+  - name: results
+    label: Palmarès
+    type: file
+    path: src/data/results.json
+    list: true
+    fields:
+      - { name: date, label: Date, type: date, required: true }
+      - { name: season, label: Saison (ex. Saison 22 · Juillet 2026), type: string, required: true }
+      - { name: competition, label: Compétition, type: string, required: true }
+      - { name: division, label: Division, type: string }
+      - { name: placement, label: Classement (ex. Top 8, Vainqueur), type: string, required: true }
+      - { name: title, label: Titre remporté, type: boolean }
+
+  # ---------- Joueurs ----------
+  - name: roster
+    label: Joueurs
+    type: file
+    path: src/data/roster.json
+    list: true
+    fields:
+      - { name: pseudo, label: Pseudo, type: string, required: true }
+      - { name: slug, label: Adresse de la fiche (minuscules, sans accent), type: string, required: true }
+      - name: role
+        label: Poste
+        type: select
+        required: true
+        options: { values: [Top, Jungle, Mid, ADC, Support] }
+      - { name: captain, label: Capitaine, type: boolean }
+      - { name: photo, label: Photo (portrait 3:4), type: image, options: { media: roster } }
+      - { name: age, label: Âge, type: number }
+      - { name: joined, label: Arrivée au club, type: date, options: { format: "yyyy-MM" } }
+      - { name: country, label: Drapeau (emoji, ex. 🇫🇷), type: string }
+      - { name: nationality, label: Nationalité, type: string }
+      - { name: champions, label: Champions (nom en jeu), type: string, list: true }
+      - { name: bio, label: Bio, type: text }
+      - { name: quote, label: Petit mot, type: text }
+      - { name: realName, label: Nom réel, type: string }
+      - name: socials
+        label: Réseaux
+        type: object
+        fields:
+          - { name: twitch, label: Twitch, type: string }
+          - { name: x, label: X / Twitter, type: string }
+          - { name: instagram, label: Instagram, type: string }
+          - { name: youtube, label: YouTube, type: string }
+          - { name: tiktok, label: TikTok, type: string }
+
+  # ---------- Staff ----------
+  - name: staff
+    label: Staff
+    type: file
+    path: src/data/staff.json
+    list: true
+    fields:
+      - { name: pseudo, label: Pseudo, type: string, required: true }
+      - { name: slug, label: Adresse de la fiche (minuscules, sans accent), type: string, required: true }
+      - { name: role, label: Rôle (ex. Head Coach), type: string, required: true }
+      - { name: photo, label: Photo (portrait 3:4), type: image, options: { media: roster } }
+      - { name: age, label: Âge, type: number }
+      - { name: country, label: Drapeau (emoji, ex. 🇫🇷), type: string }
+      - { name: nationality, label: Nationalité, type: string }
+      - { name: bio, label: Bio, type: text }
+      - { name: quote, label: Petit mot, type: text }
+
+  # ---------- Actus ----------
+  - name: actus
+    label: Actus
+    type: collection
+    path: src/content/actus
+    format: yaml-frontmatter
+    filename: "{fields.title}.md"
+    view:
+      fields: [title, date, tag]
+      sort: [date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Titre, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - name: tag
+        label: Catégorie
+        type: select
+        options: { values: [Compétition, Résultat, Roster, Club, Partenaire] }
+      - { name: excerpt, label: Résumé (une phrase), type: text, required: true }
+      - { name: cover, label: Image de couverture, type: image, options: { media: actus } }
+      - { name: featured, label: Mettre en avant, type: boolean }
+      - { name: body, label: Article, type: rich-text }
+
+  # ---------- Histoire du club ----------
+  - name: story
+    label: Histoire du club
+    type: file
+    path: src/data/story.json
+    fields:
+      - name: events
+        label: Étapes
+        type: object
+        list: true
+        fields:
+          - { name: date, label: Date (tri), type: date, required: true }
+          - { name: when, label: Date affichée (ex. Avril 2026), type: string, required: true }
+          - name: type
+            label: Type
+            type: select
+            options: { values: [club, roster, tournoi, titre] }
+          - { name: title, label: Titre, type: string, required: true }
+          - { name: text, label: Texte, type: text, required: true }
+          - { name: upcoming, label: À venir, type: boolean }
+      - name: goal
+        label: Objectif final
+        type: object
+        fields:
+          - { name: title, label: Titre, type: string }
+          - { name: text, label: Texte, type: text }

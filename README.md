@@ -57,3 +57,14 @@ Penser à activer **Settings → Pages → Source : GitHub Actions** sur le dép
 
 URL de production : `https://plazmaesport.fr` (domaine personnalisé, fichier `public/CNAME`)
 Pour un domaine personnalisé, voir les commentaires dans `astro.config.mjs`.
+
+## Modifier le contenu sans code (Pages CMS)
+
+1. Aller sur https://app.pagescms.org et se connecter avec GitHub.
+2. Autoriser l'application sur le dépôt `PlaZma_web`, puis l'ouvrir.
+3. Modifier : réglages (prochain match, saison, recrutement, réseaux), matchs,
+   palmarès, joueurs, staff, actus, histoire du club.
+
+Chaque enregistrement crée un commit sur `main` : le site se republie seul
+en 1 à 2 minutes. La configuration de l'interface est dans `.pages.yml`,
+les données dans `src/data/*.json` et `src/content/actus/`.
