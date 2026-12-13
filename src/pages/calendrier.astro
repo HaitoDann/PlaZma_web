@@ -7,12 +7,12 @@ import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import NextMatch from '../components/NextMatch.astro';
 import Icon from '../components/Icon.astro';
+import MatchResults from '../components/MatchResults.astro';
 import { site, nextMatch } from '../data/site';
 import { matches } from '../data/content';
 
 const all = [...matches].filter((m) => m.date).sort((a, b) => a.date.localeCompare(b.date));
 const upcoming = all.filter((m) => !m.score);
-const played = all.filter((m) => m.score).reverse();
 
 // Prochain match mis en avant : celui des réglages, sinon le premier à venir.
 const fromList = !nextMatch && !!upcoming[0]?.opponent;
@@ -24,12 +24,6 @@ const d = (iso: string) => new Date(iso);
 const dd = (iso: string) => String(d(iso).getDate()).padStart(2, '0');
 const mon = (iso: string) => d(iso).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
 const hm = (iso: string) => iso.includes('T') ? iso.slice(11, 16).replace(':', 'h') : '';
-const short = (iso: string) => d(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }).replace('/', '.');
-// Score « 2-1 » : le premier nombre est celui de PlaZma.
-const outcome = (score: string) => {
-  const [a, b] = score.split(/[-–:]/).map((n) => Number(n.trim()));
-  return Number.isFinite(a) && Number.isFinite(b) ? (a > b ? 'w' : a < b ? 'l' : 'd') : '';
-};
 ---
 <Base title={`Calendrier · ${site.name}`}>
   <div class="container top">
@@ -61,29 +55,7 @@ const outcome = (score: string) => {
 
   <section class="container results">
     <h2 class="kicker side__t">Résultats</h2>
-    {played.length > 0 ? (
-      <table class="tbl">
-        <thead>
-          <tr><th>Date</th><th>Adversaire</th><th class="hide-sm">Compétition</th><th>Score</th><th><span class="sr">Issue</span></th></tr>
-        </thead>
-        <tbody>
-          {played.map((m) => {
-            const o = outcome(m.score!);
-            return (
-              <tr>
-                <td class="num">{short(m.date)}</td>
-                <td class="tbl__opp">{m.opponent ?? m.title ?? '—'}</td>
-                <td class="hide-sm">{m.competition}{m.title && m.opponent && ` · ${m.title}`}</td>
-                <td class="tbl__score num">{m.score}</td>
-                <td>{o && <span class:list={['res', `res--${o === 'd' ? 'l' : o}`]}>{o === 'w' ? 'V' : o === 'l' ? 'D' : 'N'}</span>}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    ) : (
-      <p class="empty">Aucun match joué pour le moment.</p>
-    )}
+    <MatchResults />
   </section>
 </Base>
 
@@ -122,17 +94,6 @@ const outcome = (score: string) => {
   .up__live:hover { color: #fff; background: var(--violet-bright); border-color: var(--violet-bright); }
 
   .results { margin-top: clamp(56px, 7vw, 96px); }
-  .tbl { width: 100%; border-collapse: collapse; }
-  .tbl th {
-    text-align: left; padding: 0 0 14px; border-bottom: 1px solid var(--text);
-    font-family: var(--font-mono); font-size: .7rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3);
-  }
-  .tbl td { padding: 22px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
-  .tbl td:first-child { width: 14%; }
-  .tbl__score { font-family: var(--font-display); font-weight: 400 !important; font-size: 2rem; line-height: 1; }
-  .tbl td:last-child { width: 56px; text-align: right; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  @media (max-width: 640px) { .hide-sm { display: none; } .tbl__score { font-size: 1.5rem; } }
 
   .empty { padding: 28px 0; color: var(--text-3); border-top: 1px solid var(--line); }
 </style>

@@ -6,6 +6,7 @@ import Icon from '../components/Icon.astro';
 import Mark from '../components/Mark.astro';
 import NewsCard from '../components/NewsCard.astro';
 import Palmares from '../components/Palmares.astro';
+import MatchResults from '../components/MatchResults.astro';
 import Recruit from '../components/Recruit.astro';
 import SectionHead from '../components/SectionHead.astro';
 import ElementTile from '../components/ElementTile.astro';
@@ -62,7 +63,9 @@ const side = news.filter((n) => n !== lead).slice(0, 2);
       <SectionHead n="02" kicker="Compétition" title="Palmarès">
         <a href={`${base}/palmares`} class="textlink">Tous les résultats <Icon name="arrow" /></a>
       </SectionHead>
-      <Palmares compact />
+      <Palmares part="stats" />
+      <h3 class="kicker last__t">Derniers résultats</h3>
+      <MatchResults limit={3} />
     </div>
   </section>
 
@@ -120,6 +123,8 @@ const side = news.filter((n) => n !== lead).slice(0, 2);
     .hero__opts a:nth-child(even) { border-left: 1px solid var(--line); }
     .hero__opts a:nth-child(n+3) { border-top: 1px solid var(--line); }
   }
+
+  .last__t { margin-bottom: 18px; color: var(--text-2); }
 
   /* Tableau */
   .table { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }

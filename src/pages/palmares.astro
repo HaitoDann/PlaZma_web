@@ -1,14 +1,64 @@
 ---
+/* Palmarès : chiffres clés, titres mis en avant, résultats des matchs
+   (V / D, depuis Pages CMS > Matchs), puis tournois par année
+   (Pages CMS > Palmarès). */
 import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
 import Palmares from '../components/Palmares.astro';
+import MatchResults from '../components/MatchResults.astro';
 import { site } from '../data/site';
+import { results } from '../data/content';
+
+const trophies = results.filter((r) => r.title).sort((a, b) => b.date.localeCompare(a.date));
 ---
 <Base title={`Palmarès · ${site.name}`}>
-  <header class="page-head container">
-    <h1>Palmarès</h1>
-    <p>Tous les résultats du club, du plus récent au plus ancien.</p>
-  </header>
-  <section class="section">
-    <div class="container"><Palmares /></div>
+  <div class="container top">
+    <SectionHead n="03" kicker="Compétition" title="Palmarès" as="h1" />
+    <Palmares part="stats" />
+  </div>
+
+  {trophies.length > 0 && (
+    <section class="container block">
+      <h2 class="kicker block__t">Titres</h2>
+      <ul class="trophies">
+        {trophies.map((r) => (
+          <li class="trophy" data-reveal>
+            <span class="trophy__star" aria-hidden="true">★</span>
+            <div>
+              <p class="trophy__place">{r.placement}</p>
+              <p class="trophy__comp">{r.competition}{r.division && ` · ${r.division}`}</p>
+            </div>
+            <span class="trophy__when">{r.season}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="container block" id="resultats">
+    <h2 class="kicker block__t">Résultats des matchs</h2>
+    <MatchResults />
+  </section>
+
+  <section class="container block">
+    <h2 class="kicker block__t">Tournois</h2>
+    <Palmares part="list" />
   </section>
 </Base>
+
+<style>
+  .top { padding-top: clamp(32px, 5vw, 64px); }
+  .block { margin-top: clamp(48px, 6vw, 88px); }
+  .block__t { margin-bottom: 20px; color: var(--text-2); }
+
+  .trophies { display: grid; gap: 10px; }
+  .trophy {
+    display: flex; align-items: center; gap: clamp(16px, 3vw, 32px); padding: clamp(20px, 3vw, 32px);
+    border: 1px solid rgba(216, 183, 104, .35); background: linear-gradient(110deg, rgba(216,183,104,.12), var(--surface) 60%);
+  }
+  .trophy__star { font-size: clamp(2.4rem, 5vw, 3.6rem); color: var(--gold); line-height: 1; }
+  .trophy__place { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(2rem, 5vw, 3.4rem); line-height: .9; color: var(--gold); }
+  .trophy__comp { margin-top: 6px; font-weight: 600; color: var(--text); font-size: 1.1rem; }
+  .trophy__when { margin-left: auto; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); text-align: right; }
+  @media (max-width: 560px) { .trophy { flex-wrap: wrap; } .trophy__when { margin-left: 0; width: 100%; text-align: left; } }
+</style>
