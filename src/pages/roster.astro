@@ -127,7 +127,9 @@ const joined = (ym?: string) => ym
     const root = document.querySelector('.stage');
     if (!root) return;
     const pick = (role: string) => {
-      document.querySelectorAll<HTMLElement>('[data-rift] .pin').forEach((p) => p.classList.toggle('is-on', p.dataset.role === role));
+      const rift = document.querySelector<HTMLElement>('[data-rift]');
+      if (rift) rift.dataset.focus = role;
+      document.querySelectorAll<HTMLElement>('[data-rift] .pin').forEach((p) => p.classList.toggle('is-on', (p.dataset.ring ?? p.dataset.post) === role));
       document.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => (c.hidden = c.dataset.card !== role));
       document.querySelectorAll<HTMLElement>('.roles__b').forEach((b) => b.classList.toggle('is-on', b.dataset.pick === role));
       document.querySelectorAll<HTMLElement>('[data-tile]').forEach((t) => t.classList.toggle('is-sel', t.dataset.tile === role));
