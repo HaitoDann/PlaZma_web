@@ -148,6 +148,7 @@ content:
       - { name: excerpt, label: Résumé (une phrase), type: text, required: true }
       - { name: cover, label: Image de couverture, type: image, options: { media: actus } }
       - { name: featured, label: Mettre en avant, type: boolean }
+      - { name: players, label: "Joueurs cités (identifiant : boulou, naiko…)", type: string, list: true }
       - { name: body, label: Article, type: rich-text }
 
   # ---------- Histoire du club ----------

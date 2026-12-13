@@ -1,66 +1,77 @@
 ---
+/* Actus : article à la une (mis en avant dans Pages CMS, sinon le plus
+   récent), filtres par catégorie, puis liste éditoriale. */
 import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import { site } from '../../data/site';
 import { getNews } from '../../data/news';
 
 const news = await getNews();
-const tags = [...new Set(news.map((n) => n.data.tag))];
+const lead = news.find((n) => n.data.featured) ?? news[0];
+const rest = news.filter((n) => n !== lead);
+const tags = [...new Set(rest.map((n) => n.data.tag))];
 ---
 <Base title={`Actus · ${site.name}`} description={`Les actus d’équipe de ${site.name}.`}>
-  <section class="section">
-    <div class="container">
-      <div>
-        <h1 class="title">Actus</h1>
-      </div>
+  <div class="container top">
+    <SectionHead n="04" kicker="Le journal" title="Actus" as="h1" />
+  </div>
 
-      {tags.length > 1 && (
-        <div class="filters" role="group" aria-label="Filtrer par catégorie">
-          <button class="filter is-on" data-tag="all">Tout</button>
-          {tags.map((t) => <button class="filter" data-tag={t}>{t}</button>)}
-        </div>
-      )}
+  {lead ? (
+    <>
+      <section class="container">
+        <h2 class="kicker block__t">À la une</h2>
+        <div data-reveal><NewsCard entry={lead} size="lg" /></div>
+      </section>
 
-      {news.length ? (
-        <ul class="list">
-          {news.map((n, i) => (
-            <li data-tag={n.data.tag} class={i === 0 ? 'is-lead' : ''}>
-              <NewsCard entry={n} size={i === 0 ? 'lg' : 'md'} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="empty">Aucune actu pour le moment.</p>
+      {rest.length > 0 && (
+        <section class="container block">
+          <div class="bar">
+            <h2 class="kicker block__t">Toutes les actus</h2>
+            {tags.length > 1 && (
+              <div class="filters" role="group" aria-label="Filtrer par catégorie">
+                <button type="button" class="filter is-on" data-tag="all">Tout</button>
+                {tags.map((t) => <button type="button" class="filter" data-tag={t}>{t}</button>)}
+              </div>
+            )}
+          </div>
+          <ul class="list">
+            {rest.map((n) => <li data-tag={n.data.tag}><NewsCard entry={n} size="row" /></li>)}
+          </ul>
+        </section>
       )}
-    </div>
-  </section>
+    </>
+  ) : (
+    <p class="container empty">Aucune actu pour le moment.</p>
+  )}
 </Base>
 
 <script>
   document.addEventListener('astro:page-load', () => {
-  const items = document.querySelectorAll<HTMLElement>('.list > li');
-  document.querySelectorAll<HTMLButtonElement>('.filter').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter').forEach((b) => b.classList.toggle('is-on', b === btn));
-      items.forEach((li) => (li.hidden = btn.dataset.tag !== 'all' && li.dataset.tag !== btn.dataset.tag));
+    const items = document.querySelectorAll<HTMLElement>('.list > li');
+    document.querySelectorAll<HTMLButtonElement>('.filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter').forEach((b) => b.classList.toggle('is-on', b === btn));
+        items.forEach((li) => (li.hidden = btn.dataset.tag !== 'all' && li.dataset.tag !== btn.dataset.tag));
+      });
     });
-  });
   });
 </script>
 
 <style>
-  .title { font-size: clamp(3rem, 9vw, 7rem); margin-bottom: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .top { padding-top: clamp(32px, 5vw, 64px); }
+  .block { margin-top: clamp(48px, 6vw, 88px); }
+  .block__t { margin-bottom: 20px; color: var(--text-2); }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
+  .bar .block__t { margin: 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
   .filter {
-    font: 600 0.9rem var(--font); color: var(--text); background: transparent;
-    border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer;
+    font-family: var(--font-mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+    padding: 10px 14px; background: var(--surface); color: var(--text-2); border: 1px solid var(--line); transition: all .2s ease;
   }
-  .filter.is-on, .filter:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .filter:hover { color: var(--text); border-color: var(--violet-bright); }
+  .filter.is-on { background: var(--violet-bright); border-color: var(--violet-bright); color: #fff; }
+  .list { border-top: 1px solid var(--text); margin-top: 16px; }
   .list > li[hidden] { display: none; }
-  .list > li :global(.ncard) { height: 100%; }
-  .is-lead { grid-column: 1 / -1; }
-  .empty { text-align: center; color: var(--text-3); }
-  @media (max-width: 900px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .list { grid-template-columns: 1fr; } }
+  .empty { padding: 48px 0; color: var(--text-3); }
 </style>

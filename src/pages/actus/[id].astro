@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import PlayerCard from '../../components/PlayerCard.astro';
+import NewsCard from '../../components/NewsCard.astro';
 import { site } from '../../data/site';
 import { roster } from '../../data/content';
 import { getNews, fmtDate } from '../../data/news';
@@ -15,7 +15,8 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const players = roster.filter((p) => d.players.includes(p.slug));
+const players = roster.filter((p) => (d.players ?? []).includes(p.slug));
+const others = (await getNews()).filter((n) => n.id !== entry.id).slice(0, 3);
 ---
 <Base title={`${d.title} · ${site.name}`} description={d.excerpt}>
   <article class="art">
@@ -35,29 +36,36 @@ const players = roster.filter((p) => d.players.includes(p.slug));
     {players.length > 0 && (
       <section class="container art__players">
         <h2 class="art__ptitle">Dans cet article</h2>
-        <ul>
+        <ul class="chips">
           {players.map((p) => (
-            <li><PlayerCard pseudo={p.pseudo} sub={p.role} country={p.country} photo={p.photo} href={`${base}/joueur/${p.slug}`} /></li>
+            <li><a class="chip" href={`${base}/joueur/${p.slug}`}><b>{p.pseudo}</b><span>{p.role}</span></a></li>
           ))}
         </ul>
       </section>
     )}
   </article>
+
+  {others.length > 0 && (
+    <section class="container more">
+      <h2 class="kicker more__t">Autres actus</h2>
+      <div class="more__grid">{others.map((n) => <NewsCard entry={n} />)}</div>
+    </section>
+  )}
 </Base>
 
 <style>
-  .art { padding-block: clamp(32px, 5vw, 64px) clamp(64px, 8vw, 104px); }
+  .art { padding-block: clamp(32px, 5vw, 64px) clamp(48px, 6vw, 80px); }
   .art__head, .art__body { max-width: 820px; }
   .art__back {
     display: inline-flex; align-items: center; gap: 8px;
-    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    font-family: var(--font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2);
   }
   .art__back :global(svg) { transform: rotate(180deg); }
   .art__back:hover { color: var(--violet); }
-  .art__meta { display: flex; gap: 14px; align-items: center; margin-top: 36px; font-size: 0.82rem; color: var(--text-3); }
-  .art__title { font-size: clamp(2.4rem, 6vw, 4.6rem); margin: 14px 0 20px; }
+  .art__meta { display: flex; gap: 14px; align-items: center; margin-top: 36px; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+  .art__title { font-size: clamp(2.8rem, 7vw, 5.6rem); line-height: .95; margin: 16px 0 24px; }
   .art__lede { font-size: 1.3rem; line-height: 1.45; color: var(--text); }
-  .art__cover { width: 100%; max-height: 560px; object-fit: cover; margin-top: 40px; border-radius: var(--radius); }
+  .art__cover { width: 100%; max-height: 560px; object-fit: cover; margin-top: 40px; border: 1px solid var(--line); }
   .art__body { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
   .prose :global(p), .prose :global(ul), .prose :global(blockquote) { margin-bottom: 1.1em; }
   .prose :global(ul) { list-style: none; }
@@ -68,6 +76,14 @@ const players = roster.filter((p) => d.players.includes(p.slug));
   .prose :global(blockquote) { border-left: 2px solid var(--violet); padding-left: 18px; }
   .prose :global(img) { margin: 1.4em 0; border-radius: var(--radius); }
   .art__players { margin-top: 56px; }
+  .art__players { max-width: 820px; }
   .art__ptitle { font-size: 1.8rem; }
-  .art__players ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; max-width: 900px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { display: flex; gap: 12px; align-items: baseline; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); transition: border-color .2s ease; }
+  .chip:hover { border-color: var(--violet-bright); }
+  .chip b { font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; text-transform: uppercase; }
+  .chip span { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .more { padding-bottom: clamp(64px, 8vw, 104px); }
+  .more__t { color: var(--text-2); margin-bottom: 20px; }
+  .more__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 </style>
