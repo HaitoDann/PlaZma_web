@@ -49,7 +49,7 @@ const next = ordered[(index + 1) % ordered.length];
   <article class="pp">
     <div class="container pp__frame">
       <div class="pp__top">
-        <a href={`${base}/#roster`} class="pp__back"><Icon name="arrow" size={14} /> Roster</a>
+        <a href={`${base}/roster`} class="pp__back"><Icon name="arrow" size={14} /> Roster</a>
         <span class="pp__nav">
           <a href={`${base}/joueur/${prev.slug}`} aria-label={`Précédent : ${prev.pseudo}`} class="pp__arrow pp__arrow--prev"><Icon name="arrow" size={14} /></a>
           <span class="num">{pad(index + 1)} / {pad(ordered.length)}</span>
