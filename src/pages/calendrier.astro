@@ -1,134 +1,138 @@
 ---
-/* Calendrier (inspiration Solary) : onglets À venir / Terminé, une ligne
-   par match. Les résultats du palmarès complètent l'onglet Terminé.
-   Le tri passé / à venir se fait dans le navigateur (site statique). */
+/* Calendrier : carte « prochain match » avec compte à rebours, liste des
+   matchs à venir à droite, tableau des résultats (V / D) en dessous.
+   Données : src/data/matches.json (Pages CMS > Matchs). Le site étant
+   statique, le tri passé / à venir est refait dans le navigateur. */
 import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import NextMatch from '../components/NextMatch.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
-import { matches, results } from '../data/content';
+import { site, nextMatch } from '../data/site';
+import { matches } from '../data/content';
 
-type Row = { date: string; time?: string; title: string; sub?: string; stream?: string; right?: string; gold?: boolean };
-const day = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
-const rows: Row[] = [
-  ...matches.map((m) => ({
-    date: m.date,
-    time: m.date.includes('T') ? m.date.slice(11, 16).replace(':', 'h') : 'TBD',
-    title: m.title ? `${m.competition} — ${m.title}` : m.competition,
-    sub: m.opponent ? `vs ${m.opponent}` : undefined,
-    stream: m.stream,
-    right: m.score,
-  })),
-  ...results.map((r) => ({
-    date: r.date, title: r.competition + (r.division ? ` — ${r.division}` : ''),
-    sub: r.season, right: r.placement, gold: r.title,
-  })),
-].sort((a, b) => a.date.localeCompare(b.date));
+const all = [...matches].filter((m) => m.date).sort((a, b) => a.date.localeCompare(b.date));
+const upcoming = all.filter((m) => !m.score);
+const played = all.filter((m) => m.score).reverse();
+
+// Prochain match mis en avant : celui des réglages, sinon le premier à venir.
+const fromList = !nextMatch && !!upcoming[0]?.opponent;
+const featured = nextMatch ?? (upcoming[0] && upcoming[0].opponent
+  ? { date: upcoming[0].date, competition: upcoming[0].competition + (upcoming[0].title ? ` · ${upcoming[0].title}` : ''), opponent: upcoming[0].opponent, stream: upcoming[0].stream }
+  : null);
+
+const d = (iso: string) => new Date(iso);
+const dd = (iso: string) => String(d(iso).getDate()).padStart(2, '0');
+const mon = (iso: string) => d(iso).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+const hm = (iso: string) => iso.includes('T') ? iso.slice(11, 16).replace(':', 'h') : '';
+const short = (iso: string) => d(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }).replace('/', '.');
+// Score « 2-1 » : le premier nombre est celui de PlaZma.
+const outcome = (score: string) => {
+  const [a, b] = score.split(/[-–:]/).map((n) => Number(n.trim()));
+  return Number.isFinite(a) && Number.isFinite(b) ? (a > b ? 'w' : a < b ? 'l' : 'd') : '';
+};
 ---
 <Base title={`Calendrier · ${site.name}`}>
-  <header class="page-head container">
-    <h1>Calendrier</h1>
-    <p>Les prochains rendez-vous à ne pas manquer</p>
-  </header>
+  <div class="container top">
+    <SectionHead n="02" kicker="Compétition" title="Calendrier" as="h1" />
+  </div>
 
-  <section class="section">
-    <div class="container cal">
-      <div class="cal__tabs" role="tablist">
-        <button role="tab" class="cal__tab is-on" data-tab="up" aria-selected="true">À venir</button>
-        <button role="tab" class="cal__tab" data-tab="done" aria-selected="false">Terminé</button>
-      </div>
-
-      <div class="cal__board">
-        <div class="cal__games" aria-label="Jeux">
-          <span class="cal__game is-on">League of Legends</span>
-        </div>
-        <ol class="cal__list">
-          {rows.map((r) => (
-            <li class="cal__row" data-date={r.date}>
-              <div class="cal__when">
-                <span class="cal__day">{day(r.date)}</span>
-                {r.time && <span class="cal__time">{r.time}</span>}
-                {r.stream && <a href={r.stream} target="_blank" rel="noopener" class="cal__stream"><Icon name="twitch" size={11} /> Stream</a>}
-              </div>
-              <div class="cal__what">
-                <span class:list={['cal__title', { 'is-gold': r.gold }]}>{r.title}</span>
-                {r.sub && <span class="cal__sub">{r.sub}</span>}
-              </div>
-              <span class="cal__right">{r.right}</span>
-            </li>
-          ))}
-        </ol>
-        <p class="cal__empty" hidden>Aucun match annoncé pour le moment.</p>
-      </div>
+  <section class="container plan">
+    <div class="plan__main" data-reveal>
+      <NextMatch match={featured} />
     </div>
+
+    <div class="plan__side">
+      <h2 class="kicker side__t">À venir</h2>
+      <ol class="up" data-upcoming>
+        {(fromList ? upcoming.slice(1) : upcoming).map((m) => (
+          <li class="up__row" data-date={m.date}>
+            <span class="up__day"><b>{dd(m.date)}</b><em>{mon(m.date)}</em></span>
+            <span class="up__what">
+              <strong>{m.opponent ? `vs ${m.opponent}` : m.title ?? m.competition}</strong>
+              <small>{m.competition}{m.opponent && m.title && ` · ${m.title}`}{hm(m.date) && ` · ${hm(m.date)}`}</small>
+            </span>
+            {m.stream && <a href={m.stream} target="_blank" rel="noopener" class="up__live" aria-label="Diffusion"><Icon name="twitch" size={14} /></a>}
+          </li>
+        ))}
+      </ol>
+      <p class="empty" data-up-empty hidden>Les prochains matchs seront annoncés ici.</p>
+    </div>
+  </section>
+
+  <section class="container results">
+    <h2 class="kicker side__t">Résultats</h2>
+    {played.length > 0 ? (
+      <table class="tbl">
+        <thead>
+          <tr><th>Date</th><th>Adversaire</th><th class="hide-sm">Compétition</th><th>Score</th><th><span class="sr">Issue</span></th></tr>
+        </thead>
+        <tbody>
+          {played.map((m) => {
+            const o = outcome(m.score!);
+            return (
+              <tr>
+                <td class="num">{short(m.date)}</td>
+                <td class="tbl__opp">{m.opponent ?? m.title ?? '—'}</td>
+                <td class="hide-sm">{m.competition}{m.title && m.opponent && ` · ${m.title}`}</td>
+                <td class="tbl__score num">{m.score}</td>
+                <td>{o && <span class:list={['res', `res--${o === 'd' ? 'l' : o}`]}>{o === 'w' ? 'V' : o === 'l' ? 'D' : 'N'}</span>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    ) : (
+      <p class="empty">Aucun match joué pour le moment.</p>
+    )}
   </section>
 </Base>
 
 <script>
+  /* Un match « à venir » dont l'heure est passée (+3 h) sort de la liste. */
   document.addEventListener('astro:page-load', () => {
-    const list = document.querySelector('.cal__list');
+    const list = document.querySelector('[data-upcoming]');
     if (!list) return;
-    const rows = [...list.querySelectorAll<HTMLElement>('.cal__row')];
-    const empty = document.querySelector<HTMLElement>('.cal__empty')!;
     const now = Date.now();
-    const isPast = (r: HTMLElement) => new Date(r.dataset.date!).getTime() + 3 * 3600e3 < now;
-    const show = (tab: string) => {
-      document.querySelectorAll<HTMLButtonElement>('.cal__tab').forEach((b) => {
-        const on = b.dataset.tab === tab;
-        b.classList.toggle('is-on', on);
-        b.setAttribute('aria-selected', String(on));
-      });
-      const visible = tab === 'up' ? rows.filter((r) => !isPast(r)) : rows.filter(isPast).reverse();
-      rows.forEach((r) => (r.hidden = !visible.includes(r)));
-      visible.forEach((r) => list.appendChild(r));
-      empty.hidden = visible.length > 0;
-      empty.textContent = tab === 'up' ? 'Aucun match annoncé pour le moment.' : 'Aucun match terminé.';
-    };
-    document.querySelectorAll<HTMLButtonElement>('.cal__tab').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
-    show('up');
+    let left = 0;
+    list.querySelectorAll<HTMLElement>('[data-date]').forEach((li) => {
+      const past = new Date(li.dataset.date!).getTime() + 3 * 3600e3 < now;
+      li.hidden = past; if (!past) left++;
+    });
+    const empty = document.querySelector<HTMLElement>('[data-up-empty]');
+    if (empty) empty.hidden = left > 0;
   });
 </script>
 
 <style>
-  .cal { max-width: 900px; }
-  .cal__tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .cal__tab {
-    font: 600 0.78rem var(--font); letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--text-2); background: transparent; border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 9px 14px; cursor: pointer; transition: color .2s ease, background .2s ease, border-color .2s ease;
-  }
-  .cal__tab:hover { color: var(--text); }
-  .cal__tab.is-on { color: var(--text); background: var(--surface-2); border-color: var(--surface-2); }
+  .top { padding-top: clamp(32px, 5vw, 64px); }
+  .plan { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
+  @media (max-width: 960px) { .plan { grid-template-columns: 1fr; } }
+  .side__t { margin-bottom: 20px; color: var(--text-2); }
 
-  .cal__board { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-  .cal__games { display: flex; justify-content: center; gap: 24px; padding: 12px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
-  .cal__game { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
-  .cal__game.is-on { color: var(--violet-ink); }
+  .up { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+  .up__row { display: grid; grid-template-columns: 76px 1fr auto; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .up__row[hidden] { display: none; }
+  .up__day { display: grid; line-height: 1; }
+  .up__day b { font-family: var(--font-display); font-weight: 400; font-size: 2.6rem; }
+  .up__day em { font-style: normal; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin-top: 4px; }
+  .up__what { display: grid; gap: 4px; min-width: 0; }
+  .up__what strong { font-size: 1.1rem; font-weight: 600; }
+  .up__what small { color: var(--text-2); font-size: .9rem; }
+  .up__live { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); color: var(--text-2); }
+  .up__live:hover { color: #fff; background: var(--violet-bright); border-color: var(--violet-bright); }
 
-  .cal__list { list-style: none; padding: 0; }
-  .cal__row {
-    display: grid; grid-template-columns: 120px 1fr 120px; align-items: center; gap: 16px;
-    padding: 18px 20px; border-top: 1px solid var(--line-soft); transition: background .2s ease;
+  .results { margin-top: clamp(56px, 7vw, 96px); }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th {
+    text-align: left; padding: 0 0 14px; border-bottom: 1px solid var(--text);
+    font-family: var(--font-mono); font-size: .7rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3);
   }
-  .cal__row:first-child { border-top: 0; }
-  .cal__row:hover { background: var(--surface-2); }
-  .cal__row[hidden] { display: none; }
-  .cal__when { display: grid; gap: 2px; justify-items: start; }
-  .cal__day { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
-  .cal__time { font-size: 0.8rem; font-weight: 600; color: var(--text-2); }
-  .cal__stream {
-    display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #fff;
-    background: var(--violet-bright); padding: 2px 6px; border-radius: 3px;
-  }
-  .cal__what { display: grid; gap: 3px; text-align: center; }
-  .cal__title { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 0.95rem; text-transform: uppercase; color: var(--violet-ink); }
-  .cal__title.is-gold { color: var(--gold); }
-  .cal__sub { font-size: 0.82rem; color: var(--text-2); }
-  .cal__right { justify-self: end; font-family: var(--font-display); font-weight: 800; font-stretch: 112%; text-transform: uppercase; font-size: 0.95rem; }
-  .cal__empty { padding: 40px 20px; text-align: center; color: var(--text-3); }
-  @media (max-width: 620px) {
-    .cal__row { grid-template-columns: 84px 1fr; }
-    .cal__what { text-align: left; }
-    .cal__right { grid-column: 2; justify-self: start; }
-  }
+  .tbl td { padding: 22px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .tbl td:first-child { width: 14%; }
+  .tbl__score { font-family: var(--font-display); font-weight: 400 !important; font-size: 2rem; line-height: 1; }
+  .tbl td:last-child { width: 56px; text-align: right; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 640px) { .hide-sm { display: none; } .tbl__score { font-size: 1.5rem; } }
+
+  .empty { padding: 28px 0; color: var(--text-3); border-top: 1px solid var(--line); }
 </style>

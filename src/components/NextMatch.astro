@@ -1,7 +1,11 @@
 ---
 /* Carte « prochain match » (fond clair) avec compte à rebours.
    Sans match programmé : carte « saison en cours ». */
-import { site, nextMatch } from '../data/site';
+import { site, nextMatch as fromSettings } from '../data/site';
+
+type M = { date: string; competition: string; opponent: string; stream?: string } | null;
+interface Props { match?: M; }
+const nextMatch: M = 'match' in Astro.props ? Astro.props.match ?? null : fromSettings;
 
 const d = nextMatch ? new Date(nextMatch.date) : null;
 const day = d?.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -43,7 +47,7 @@ const stream = nextMatch?.stream?.replace(/^https?:\/\/(www\.)?/, '');
     font-family: var(--font-display); font-size: clamp(10rem, 26vw, 22rem); line-height: 1; color: rgba(11,10,15,.06);
   }
   .nm__k { position: relative; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--violet-deep); }
-  .nm__vs { position: relative; color: var(--ink); font-size: clamp(3rem, 8vw, 7rem); line-height: .85; margin: 16px 0 28px; }
+  .nm__vs { position: relative; color: var(--ink); font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: .85; margin: 16px 0 28px; }
   .nm__vs em { font-style: normal; font-size: .42em; color: var(--violet-bright); vertical-align: .55em; margin-inline: .2em; }
   .nm__row { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
   .nm__meta { display: flex; gap: clamp(20px, 4vw, 44px); flex-wrap: wrap; }
