@@ -74,7 +74,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         cv.dataset.ready = '1';
         const x = cv.getContext('2d')!;
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const dpr = Math.min(devicePixelRatio || 1, 2);
+        // Résolution 1x : les filaments sont flous de toute façon, inutile de
+        // dessiner 4x plus de pixels sur un écran Retina.
+        const dpr = 1;
         let w = 0, h = 0;
         const resize = () => {
           w = innerWidth; h = innerHeight;
@@ -89,30 +91,38 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           a2: .015 + Math.random() * .025, f2: 3 + Math.random() * 3, s2: .08 + Math.random() * .08,
           ph: Math.random() * 10, drift: .03 + Math.random() * .04, alpha: .05 + Math.random() * .07,
         }));
-        let t = Math.random() * 100;
-        const draw = () => {
+        /* Performance : pas de shadowBlur (très coûteux), halo simulé par un
+           trait large et transparent ; ~24 images/s suffisent pour un
+           mouvement aussi lent ; pause quand l'onglet est caché. */
+        let t = Math.random() * 100, last = 0;
+        const frame = () => {
           x.clearRect(0, 0, w, h);
-          x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+          x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.lineJoin = 'round';
           for (const f of F) {
             const base = (f.y + Math.sin(t * f.drift + f.ph) * .08) * h;
             x.beginPath();
-            for (let i = 0; i <= 80; i++) {
-              const p = i / 80, px = -40 + (w + 80) * p;
+            for (let i = 0; i <= 40; i++) {
+              const p = i / 40, px = -40 + (w + 80) * p;
               const py = base + (p - .5) * f.tilt * h
                 + Math.sin(p * Math.PI * f.f1 + t * f.s1 + f.ph) * f.a1 * h
                 + Math.sin(p * Math.PI * f.f2 - t * f.s2 + f.ph * 2) * f.a2 * h;
               i ? x.lineTo(px, py) : x.moveTo(px, py);
             }
-            const breathe = .75 + Math.sin(t * .2 + f.ph * 3) * .25;
-            x.shadowColor = 'rgba(185,44,242,.8)';
-            x.lineWidth = 8; x.shadowBlur = 30; x.strokeStyle = `rgba(185,44,242,${f.alpha * .35 * breathe})`; x.stroke();
-            x.lineWidth = 1; x.shadowBlur = 6; x.strokeStyle = `rgba(214,170,255,${f.alpha * breathe})`; x.stroke();
+            const a = f.alpha * (.75 + Math.sin(t * .2 + f.ph * 3) * .25);
+            x.lineWidth = 16; x.strokeStyle = `rgba(185,44,242,${a * .12})`; x.stroke();
+            x.lineWidth = 5; x.strokeStyle = `rgba(185,44,242,${a * .3})`; x.stroke();
+            x.lineWidth = 1; x.strokeStyle = `rgba(214,170,255,${a})`; x.stroke();
           }
-          x.globalCompositeOperation = 'source-over'; x.shadowBlur = 0;
-          t += .016;
-          if (!still) requestAnimationFrame(draw);
+          x.globalCompositeOperation = 'source-over';
         };
-        draw();
+        const loop = (now: number) => {
+          if (!document.hidden && now - last > 41) {
+            t += Math.min(now - last, 100) / 1000; last = now; frame();
+          }
+          requestAnimationFrame(loop);
+        };
+        frame();
+        if (!still) requestAnimationFrame((n) => { last = n; loop(n); });
       }
 
       // Apparition au scroll + compteurs animés.
