@@ -177,9 +177,32 @@ strong { color: var(--text); font-weight: 600; }
 .skip-link:focus { top: 14px; }
 
 /* Apparition au scroll (script dans Base.astro) */
-.js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(var(--i, 0) * 60ms); }
+/* Titres de section : masque qui glisse + numéro qui se décale */
+.js .shead[data-reveal] { opacity: 1; transform: none; }
+.js .shead[data-reveal] :is(h1, h2) { clip-path: inset(0 100% 0 0); transition: clip-path .8s var(--ease) .1s; }
+.js .shead[data-reveal] .shead__n { opacity: 0; transform: translateX(-14px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.js .shead[data-reveal] .kicker { opacity: 0; transition: opacity .5s ease .35s; }
+.js .shead.is-in :is(h1, h2) { clip-path: inset(0 -5% 0 0); }
+.js .shead.is-in .shead__n, .js .shead.is-in .kicker { opacity: 1; transform: none; }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal], .js .shead[data-reveal] * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* Barre de progression de lecture (CSS seul, sans JS) */
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 200; background: var(--violet-bright); box-shadow: 0 0 10px var(--glow); transform-origin: left; transform: scaleX(0); pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  .progress { animation: progress linear both; animation-timeline: scroll(root); }
+  @keyframes progress { to { transform: scaleX(1); } }
+}
+
+/* Survols : boutons qui se soulèvent, liens au clavier visibles */
+.btn { transition: transform .2s var(--ease), background .2s ease, border-color .2s ease, box-shadow .25s ease, color .2s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.98); }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
 
 /* Point lumineux (signal violet du logo) */
 .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--violet-bright); box-shadow: 0 0 10px 1px var(--glow); }
@@ -192,5 +215,9 @@ strong { color: var(--text); font-weight: 600; }
 /* Transitions entre pages (View Transitions) */
 @keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
-::view-transition-old(root) { animation: vt-out .25s var(--ease) both; }
-::view-transition-new(root) { animation: vt-in .45s var(--ease) both; }
+::view-transition-old(root) { animation: vt-out .2s var(--ease) both; }
+::view-transition-new(root) { animation: vt-in .4s var(--ease) both; }
+/* Le menu et la barre restent fixes pendant le changement de page */
+.nav { view-transition-name: nav; }
+.progress { view-transition-name: progress; }
+::view-transition-old(nav), ::view-transition-new(nav), ::view-transition-old(progress), ::view-transition-new(progress) { animation: none; }

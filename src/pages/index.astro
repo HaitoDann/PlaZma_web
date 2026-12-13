@@ -47,7 +47,7 @@ const side = news.filter((n) => n !== lead).slice(0, 2);
       <SectionHead n="01" kicker="Éléments" title="L’équipe">
         <a href={`${base}/roster`} class="textlink">Tout le roster <Icon name="arrow" /></a>
       </SectionHead>
-      <ul class="table">
+      <ul class="table" data-stagger>
         {elements.map((el, i) => (
           <li data-reveal style={`transition-delay:${i * 50}ms`}>
             <ElementTile el={el} href={`${base}/joueur/${el.slug}`} />

@@ -3,7 +3,7 @@
 interface Props { n: string; kicker: string; title: string; as?: 'h1' | 'h2'; }
 const { n, kicker, title, as: Tag = 'h2' } = Astro.props;
 ---
-<header class="shead">
+<header class="shead" data-reveal>
   <span class="shead__n" aria-hidden="true">{n}</span>
   <div class="shead__t">
     <span class="kicker">{kicker}</span>

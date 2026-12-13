@@ -37,7 +37,7 @@ const hm = (iso: string) => iso.includes('T') ? iso.slice(11, 16).replace(':', '
 
     <div class="plan__side">
       <h2 class="kicker side__t">À venir</h2>
-      <ol class="up" data-upcoming>
+      <ol class="up" data-upcoming data-stagger>
         {(fromList ? upcoming.slice(1) : upcoming).map((m) => (
           <li class="up__row" data-date={m.date}>
             <span class="up__day"><b>{dd(m.date)}</b><em>{mon(m.date)}</em></span>

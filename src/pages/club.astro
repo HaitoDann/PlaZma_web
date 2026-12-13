@@ -1,18 +1,126 @@
 ---
+/* Le club : chiffres clés + frise verticale (ligne qui se remplit au scroll).
+   Étapes et objectif modifiables dans Pages CMS (« Histoire du club »). */
 import Base from '../layouts/Base.astro';
-import Timeline from '../components/Timeline.astro';
+import SectionHead from '../components/SectionHead.astro';
 import Recruit from '../components/Recruit.astro';
 import { site } from '../data/site';
+import { story, storyGoal, roster } from '../data/content';
+import { record } from '../data/results-util';
+
+const events = [...(story ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+const first = events[0]?.date.slice(0, 4);
+const titles = events.filter((e) => e.type === 'titre').length;
+const stats = [
+  first && { v: Number(first), l: 'Création', raw: true },
+  { v: titles, l: titles > 1 ? 'Titres' : 'Titre' },
+  { v: roster.length, l: 'Joueurs' },
+  { v: record.played, l: 'Matchs joués' },
+].filter(Boolean) as { v: number; l: string; raw?: boolean }[];
 ---
-<Base title={`Le club · ${site.name}`}>
-  <header class="page-head container">
-    <h1>Notre histoire</h1>
-    <p>De cinq amis au lycée à un club associatif, cap sur la Division 2 de la LFL.</p>
-  </header>
-  <section class="section">
-    <div class="container"><Timeline /></div>
+<Base title={`Le club · ${site.name}`} description={`L’histoire de ${site.name}, club esport League of Legends.`}>
+  <div class="container top">
+    <SectionHead n="05" kicker="Le club" title="Notre histoire" as="h1" />
+  </div>
+
+  <section class="container">
+    <ul class="kpis" data-reveal>
+      {stats.map((s) => (
+        <li><b class="num" data-count={s.raw ? undefined : s.v}>{s.v}</b><span>{s.l}</span></li>
+      ))}
+    </ul>
   </section>
-  <section class="section" style="padding-top:0">
-    <div class="container"><Recruit /></div>
+
+  <section class="container tl" data-tl>
+    <div class="tl__in">
+    <span class="tl__rail" aria-hidden="true"><span class="tl__fill"></span></span>
+    <ol>
+      {events.map((e) => (
+        <li class:list={['ev', e.type === 'titre' && 'ev--title', e.upcoming && 'ev--next']} data-reveal>
+          <span class="ev__dot" aria-hidden="true"></span>
+          <p class="ev__year num" aria-hidden="true">{e.date.slice(0, 4)}</p>
+          <div class="ev__body">
+            <span class="kicker">{e.type === 'titre' ? '★ ' : ''}{e.when}{e.upcoming ? ' · à venir' : ''}</span>
+            <h2 class="ev__t">{e.title}</h2>
+            <p>{e.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    </div>
   </section>
+
+  {storyGoal?.title && (
+    <section class="container">
+      <div class="goal" data-reveal>
+        <span class="kicker kicker--violet">Objectif</span>
+        <p class="goal__t">{storyGoal.title}</p>
+        {storyGoal.text && <p>{storyGoal.text}</p>}
+      </div>
+    </section>
+  )}
+
+  <section class="container end"><Recruit /></section>
 </Base>
+
+<script>
+  // Remplit la ligne de la frise selon le scroll (une écriture de variable CSS par frame).
+  document.addEventListener('astro:page-load', () => {
+    const tl = document.querySelector<HTMLElement>('[data-tl]');
+    if (!tl) return;
+    let raf = 0;
+    const upd = () => {
+      raf = 0;
+      const r = tl.getBoundingClientRect();
+      const k = Math.min(Math.max((innerHeight * 0.6 - r.top) / r.height, 0), 1);
+      tl.style.setProperty('--p', k.toFixed(3));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    addEventListener('scroll', on, { passive: true });
+    document.addEventListener('astro:before-swap', () => removeEventListener('scroll', on), { once: true });
+    upd();
+  });
+</script>
+
+<style>
+  .top { padding-top: clamp(32px, 5vw, 64px); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border: 1px solid var(--line); margin-top: clamp(32px, 4vw, 48px); }
+  .kpis li { padding: clamp(20px, 2.6vw, 32px); border-right: 1px solid var(--line); display: grid; gap: 8px; }
+  .kpis li:last-child { border-right: 0; }
+  .kpis b { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1; }
+  .kpis span { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+
+  .tl { position: relative; margin-top: clamp(56px, 7vw, 96px); --p: 0; --x: clamp(150px, 22vw, 300px); }
+  .tl__in { position: relative; }
+  .tl__rail { position: absolute; top: 0; bottom: 0; left: var(--x); width: 1px; background: var(--line); }
+  .tl__fill { position: absolute; inset: 0; background: var(--violet-bright); box-shadow: 0 0 12px var(--glow); transform-origin: top; transform: scaleY(var(--p)); }
+  .ev { position: relative; display: grid; grid-template-columns: var(--x) 1fr; padding-bottom: clamp(48px, 6vw, 80px); }
+  .ev__dot { position: absolute; left: var(--x); top: .9em; width: 11px; height: 11px; translate: -5px 0; background: var(--bg); border: 1px solid var(--violet); transition: background .4s ease, box-shadow .4s ease; }
+  .ev.is-in .ev__dot { background: var(--violet-bright); box-shadow: 0 0 12px var(--glow); }
+  .ev--title .ev__dot { border-color: var(--gold); }
+  .ev--title.is-in .ev__dot { background: var(--gold); box-shadow: 0 0 12px rgba(216,183,104,.5); }
+  .ev__year {
+    font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6rem); line-height: .85;
+    color: transparent; -webkit-text-stroke: 1px var(--violet); padding-right: 32px; text-align: right;
+  }
+  .ev--title .ev__year { -webkit-text-stroke-color: var(--gold); }
+  .ev__body { padding-left: clamp(28px, 4vw, 56px); max-width: 640px; }
+  .ev__t { font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: .95; margin: 12px 0 14px; }
+  .ev--title .kicker { color: var(--gold); }
+  .ev--next { opacity: .6; }
+  .ev--next .ev__dot { border-style: dashed; }
+
+  .goal { border: 1px solid var(--violet-deep); background: linear-gradient(120deg, var(--violet-soft), var(--surface) 70%); padding: clamp(28px, 4vw, 56px); }
+  .goal__t { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(2.6rem, 6vw, 5rem); line-height: .9; color: var(--text); margin: 14px 0 12px; }
+  .end { padding-block: clamp(56px, 7vw, 96px); }
+
+  @media (max-width: 640px) {
+    .tl { --x: 0px; }
+    .tl__in { position: relative; }
+  .tl__rail { left: 5px; }
+    .ev { grid-template-columns: 1fr; padding-left: 28px; }
+    .ev__dot { left: 5px; }
+    .ev__year { text-align: left; padding: 0; font-size: 3rem; }
+    .ev__body { padding-left: 0; margin-top: 8px; }
+  }
+</style>

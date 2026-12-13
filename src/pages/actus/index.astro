@@ -35,7 +35,7 @@ const tags = [...new Set(rest.map((n) => n.data.tag))];
               </div>
             )}
           </div>
-          <ul class="list">
+          <ul class="list" data-stagger>
             {rest.map((n) => <li data-tag={n.data.tag}><NewsCard entry={n} size="row" /></li>)}
           </ul>
         </section>

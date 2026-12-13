@@ -20,7 +20,7 @@ const trophies = results.filter((r) => r.title).sort((a, b) => b.date.localeComp
   {trophies.length > 0 && (
     <section class="container block">
       <h2 class="kicker block__t">Titres</h2>
-      <ul class="trophies">
+      <ul class="trophies" data-stagger>
         {trophies.map((r) => (
           <li class="trophy" data-reveal>
             <span class="trophy__star" aria-hidden="true">★</span>

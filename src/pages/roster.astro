@@ -33,7 +33,7 @@ const groups = [
   {groups.map((g) => (
     <section class="container group">
       <h2 class="group__t kicker">{g.title}</h2>
-      <ul class="grid">
+      <ul class="grid" data-stagger>
         {g.list.map((m, i) => (
           <li class="card" data-reveal style={`transition-delay:${i * 60}ms`}>
             <div class="card__inner">

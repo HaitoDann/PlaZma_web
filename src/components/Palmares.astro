@@ -34,7 +34,7 @@ const stats = [
 {part !== 'stats' && palmYears.map((y) => (
   <section class="palm__year" data-reveal>
     <h3 class="palm__y num">{y}</h3>
-    <ol class="palm">
+    <ol class="palm" data-stagger>
       {palm.filter((r) => r.date.startsWith(y)).map((r) => (
         <li class:list={['palm__row', { 'is-title': r.title }]}>
           <span class="palm__place">{r.title && <span class="palm__star" aria-hidden="true">★</span>}{r.placement}</span>
