@@ -1,14 +1,106 @@
 ---
+/* Recrutement : statut (ouvert/fermé), postes recherchés, étapes, bouton.
+   Tout se règle dans Pages CMS > Réglages > Recrutement. */
 import Base from '../layouts/Base.astro';
-import Recruit from '../components/Recruit.astro';
-import { site } from '../data/site';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import { site, recruitment, socials } from '../data/site';
+
+const open = recruitment.open;
+const ROLES = ['Top', 'Jungle', 'Mid', 'ADC', 'Support', 'Coach'];
+const wanted = recruitment.roles.map((r) => r.toLowerCase());
+const isWanted = (r: string) => open && wanted.some((w) => w.includes(r.toLowerCase()));
+const extra = recruitment.roles.filter((r) => !ROLES.some((R) => r.toLowerCase().includes(R.toLowerCase())));
+const discord = recruitment.ctaUrl || socials.find((s) => s.icon === 'discord')?.url || '';
+const steps = [
+  { t: 'Rejoins le Discord', d: 'Toutes les candidatures passent par notre serveur.' },
+  { t: 'Ouvre un ticket', d: 'Salon #recrutement : ton pseudo, ton poste, ton rang.' },
+  { t: 'Session d’essai', d: 'Quelques games avec l’équipe et le staff.' },
+];
 ---
-<Base title={`Recrutement · ${site.name}`}>
-  <header class="page-head container">
-    <h1>Recrutement</h1>
-    <p>Les ouvertures de postes du club.</p>
-  </header>
-  <section class="section">
-    <div class="container"><Recruit /></div>
+<Base title={`Recrutement · ${site.name}`} description={`Rejoindre ${site.name} : postes ouverts et candidature.`}>
+  <div class="container top">
+    <SectionHead n="06" kicker="Rejoindre" title="Recrutement" as="h1" />
+  </div>
+
+  <section class="container">
+    <div class:list={['status', { 'is-open': open }]} data-reveal>
+      <span class="status__dot" aria-hidden="true"></span>
+      <div>
+        <span class="kicker">Statut</span>
+        <p class="status__t">{open ? 'Ouvert' : 'Fermé'}</p>
+      </div>
+      <p class="status__txt">{open ? recruitment.intro : recruitment.closedIntro}</p>
+    </div>
   </section>
+
+  <section class="container block">
+    <h2 class="kicker block__t">{open ? 'Postes recherchés' : 'Postes'}</h2>
+    <ul class="roles" data-stagger>
+      {ROLES.map((r) => (
+        <li class:list={['role', { 'is-on': isWanted(r) }]}>
+          <span class="role__n">{r}</span>
+          <span class="role__s">{isWanted(r) ? 'Recherché' : 'Complet'}</span>
+        </li>
+      ))}
+      {open && extra.map((r) => (
+        <li class="role is-on"><span class="role__n">{r}</span><span class="role__s">Recherché</span></li>
+      ))}
+    </ul>
+  </section>
+
+  {open && (
+    <section class="container block">
+      <h2 class="kicker block__t">Comment postuler</h2>
+      <ol class="steps" data-stagger>
+        {steps.map((s, i) => (
+          <li><span class="steps__n num">0{i + 1}</span><b>{s.t}</b><p>{s.d}</p></li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {discord && (
+    <section class="container block end">
+      <a href={discord} class="btn btn--primary" target="_blank" rel="noopener">
+        <Icon name="discord" size={17} /> {open ? recruitment.ctaLabel : 'Rejoindre le Discord'}
+      </a>
+    </section>
+  )}
+  <div class="pad"></div>
 </Base>
+
+<style>
+  .top { padding-top: clamp(32px, 5vw, 64px); }
+  .block { margin-top: clamp(48px, 6vw, 80px); }
+  .block__t { color: var(--text-2); margin-bottom: 20px; }
+  .pad { height: clamp(64px, 8vw, 104px); }
+
+  .status {
+    display: grid; grid-template-columns: auto auto 1fr; gap: clamp(20px, 3vw, 48px); align-items: center;
+    margin-top: clamp(32px, 4vw, 48px); padding: clamp(24px, 3.4vw, 44px);
+    border: 1px solid var(--line); background: var(--surface);
+  }
+  .status.is-open { border-color: var(--violet-deep); background: linear-gradient(120deg, var(--violet-soft), var(--surface) 70%); }
+  .status__dot { width: 14px; height: 14px; border-radius: 50%; background: var(--text-3); }
+  .status.is-open .status__dot { background: var(--win); box-shadow: 0 0 0 5px rgba(163,230,53,.15), 0 0 18px rgba(163,230,53,.5); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(163,230,53,0), 0 0 18px rgba(163,230,53,.3); } }
+  .status__t { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(3rem, 7vw, 5.6rem); line-height: .85; color: var(--text); margin-top: 8px; }
+  .status__txt { max-width: 52ch; font-size: 1.05rem; }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .role { display: grid; gap: 10px; padding: 22px 20px; border: 1px solid var(--line); background: var(--surface); transition: border-color .2s ease, transform .2s var(--ease); }
+  .role__n { font-family: var(--font-display); text-transform: uppercase; font-size: 2rem; line-height: .9; color: var(--text-3); }
+  .role__s { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+  .role.is-on { border-color: var(--violet-bright); box-shadow: 0 0 28px -10px var(--glow); }
+  .role.is-on .role__n { color: var(--text); }
+  .role.is-on .role__s { color: var(--violet); }
+  .role.is-on:hover { transform: translateY(-3px); }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--text); }
+  .steps li { padding: 24px 24px 0 0; display: grid; gap: 8px; align-content: start; }
+  .steps__n { font-family: var(--font-display); font-size: 3rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--violet); }
+  .steps b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 1.6rem; }
+
+  @media (max-width: 760px) { .status { grid-template-columns: auto 1fr; } .status__txt { grid-column: 1 / -1; } }
+</style>
