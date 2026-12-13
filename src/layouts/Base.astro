@@ -67,13 +67,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     <script>
       /* Filaments de plasma en fond, sur tout le site : longues courbes
-         lisses qui traversent l'écran et ondulent très lentement.
+         lisses qui traversent l'écran, dessinées une seule fois (statiques).
          Canvas fixe, conservé entre les pages (transition:persist). */
       const cv = document.getElementById('filaments') as HTMLCanvasElement | null;
       if (cv && !cv.dataset.ready) {
         cv.dataset.ready = '1';
         const x = cv.getContext('2d')!;
-        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
         // Résolution 1x : les filaments sont flous de toute façon, inutile de
         // dessiner 4x plus de pixels sur un écran Retina.
         const dpr = 1;
@@ -82,7 +81,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           w = innerWidth; h = innerHeight;
           cv.width = w * dpr; cv.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
         };
-        resize(); addEventListener('resize', resize);
+        // Dessin unique (fond fixe, sans animation) ; redessiné au redimensionnement.
+        let rt = 0;
+        resize(); addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { resize(); frame(); }, 150); });
 
         // Chaque filament : une ligne de base inclinée + ondes lentes
         const F = Array.from({ length: 7 }, (_, i) => ({
@@ -91,10 +92,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           a2: .015 + Math.random() * .025, f2: 3 + Math.random() * 3, s2: .08 + Math.random() * .08,
           ph: Math.random() * 10, drift: .03 + Math.random() * .04, alpha: .05 + Math.random() * .07,
         }));
-        /* Performance : pas de shadowBlur (très coûteux), halo simulé par un
-           trait large et transparent ; ~24 images/s suffisent pour un
-           mouvement aussi lent ; pause quand l'onglet est caché. */
-        let t = Math.random() * 100, last = 0;
+        // Halo simulé par des traits larges et transparents (pas de shadowBlur).
+        const t = Math.random() * 100;
         const frame = () => {
           x.clearRect(0, 0, w, h);
           x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.lineJoin = 'round';
@@ -115,14 +114,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           }
           x.globalCompositeOperation = 'source-over';
         };
-        const loop = (now: number) => {
-          if (!document.hidden && now - last > 41) {
-            t += Math.min(now - last, 100) / 1000; last = now; frame();
-          }
-          requestAnimationFrame(loop);
-        };
         frame();
-        if (!still) requestAnimationFrame((n) => { last = n; loop(n); });
       }
 
       // Apparition au scroll + compteurs animés.
